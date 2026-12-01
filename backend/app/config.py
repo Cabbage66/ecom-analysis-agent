@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     LLM_MODEL: str = ""
     LLM_TIMEOUT_SECONDS: float = 60.0  # 为一次模型请求设置 60 秒的网络等待超时。
 
+    QUERY_DATABASE_URL: str = ""  # 与业务连接分开，只用于受限的模型查询。
+
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env", env_file_encoding="utf-8"
     )

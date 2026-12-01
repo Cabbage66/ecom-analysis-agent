@@ -1,11 +1,26 @@
 import json
+from datetime import date, datetime
+from decimal import Decimal
 from typing import Any, Generator
 
 from openai import APIError
+from sqlalchemy.orm import Session
 
+from app.database import QuerySessionLocal, query_engine
 from app.services import nl2sql_service
 
 # FIXED_REPLY = "已经接收到问题：{question}，当前为对话骨架，未接入大模型"
+
+
+def _json_value(value: Any) -> str:
+    """将金额和日期转为可传输文本，其他不支持的类型抛出异常。"""
+    if isinstance(value, Decimal):
+        return str(value)
+    if isinstance(value, datetime):
+        return value.isoformat(sep=" ")
+    if isinstance(value, date):
+        return value.isoformat()
+    raise TypeError("不支持的查询结果类型")
 
 
 def _sse(event: str, data: dict[str, Any]) -> str:
@@ -23,15 +38,16 @@ def _reply_chunks(text: str, size: int = 8) -> Generator[str, None, None]:
 def stream_chat(
     question: str, user_id: int | None = None
 ) -> Generator[str, None, None]:
-    """SSE对话，按协议下发对话事件"""
+    """SSE对话  按协议下发一次对话事件"""
+    # 空白问题直接报错并结束，避免继续调用模型。
     if not question.strip():
-        yield _sse(event="error", data={"message": "对话内容不能为空"})
+        yield _sse("error", {"message": "对话内容不能为空"})
         return
 
-    yield _sse(event="status", data={"message": "已收到，正在分析，准备生成查询"})
+    yield _sse("status", {"message": "已经收到问题，准备生成查询语句..."})
 
     try:
-        sql = nl2sql_service.generate_sql(question=question)
+        sql = nl2sql_service.generate_sql(question)
     except ValueError as exc:
         yield _sse("error", {"message": str(exc)})
         return
@@ -44,11 +60,35 @@ def stream_chat(
         yield _sse("error", {"message": "生成SQL失败，请稍后重试"})
         return
 
-    yield _sse("status", "SQL生成成功，等待执行")
-    reply = f"生成SQL \n{sql}"
-    # reply = FIXED_REPLY.format(question=question.strip())
+    yield _sse("status", {"message": "SQL生成成功，正在做结构校验"})
 
-    for piece in _reply_chunks(reply):
-        yield _sse(event="token", data={"content": piece})
+    print(f"原始的SQL=================：{sql}")
 
-    yield _sse(event="done", data={})
+    try:
+        if query_engine is None:
+            raise ValueError("请配置只读查询数据库连接")
+        with QuerySessionLocal() as db:
+            safe_sql, rows, truncated = nl2sql_service.execute_select(db, sql)
+
+        result_payload = {
+            "sql": safe_sql,
+            "columns": list(rows[0]) if rows else [],
+            "rows": json.loads(
+                json.dumps(rows, ensure_ascii=False, default=_json_value)
+            ),
+            "truncated": truncated,
+        }
+    except ValueError as exc:
+        yield _sse("error", {"message": str(exc)})
+        return
+    except Exception as exc:
+        import traceback
+
+        traceback.print_exception(exc)
+        yield _sse("error", {"message": "执行查询操作异常，请稍后重试"})
+        return
+    yield _sse("status", {"message": "查询成功，正在整理结果"})
+    summary = f"查询完成，共查询到 {len(rows)} 行"
+    yield _sse("token", {"content": summary})
+
+    yield _sse("done", {"result": result_payload})

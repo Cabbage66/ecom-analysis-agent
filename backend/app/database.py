@@ -8,6 +8,16 @@ engine = create_engine(settings.DATABASE_URL)
 # 数据库session会话的连接工厂
 SessionLocal = sessionmaker(bind=engine, autoflush=False)
 
+# A if 条件 else B 是条件表达式：配置存在时创建引擎，否则使用 None。
+# 未配置时不建查询引擎，让已有业务页面仍能启动。
+query_engine = (
+    create_engine(settings.QUERY_DATABASE_URL, pool_pre_ping=True)
+    if settings.QUERY_DATABASE_URL
+    else None
+)
+# pool_pre_ping 在借出连接时检查可用性，不代表 SQL 的执行超时。
+QuerySessionLocal = sessionmaker(bind=query_engine, autoflush=False)
+
 
 def get_db():
     db = SessionLocal()
