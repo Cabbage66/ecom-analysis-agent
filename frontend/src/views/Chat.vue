@@ -37,10 +37,11 @@
             </div>
           </div>
 
-          <div v-if="m.answer" class="msg msg--assistant">
+          <div v-if="m.answer || m.result" class="msg msg--assistant">
             <div class="msg__label">助手</div>
             <div class="msg__bubble msg__bubble--plain">
               <p class="msg__content">{{ m.answer }}</p>
+              <QueryResult v-if="m.result" :result="m.result" />
               <div v-if="m.done || m.error" class="msg__foot">
                 <el-button link size="small" :icon="CopyDocument" @click="copyAnswer(m.answer)">
                   复制
@@ -98,6 +99,7 @@ defineOptions({ name: 'Chat' })
 import { CopyDocument } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { chatStream } from '@/api/chat'
+import QueryResult from '@/components/QueryResult.vue'
 import { nextTick, onUnmounted, reactive, ref } from 'vue'
 
 // 过程区里的角色配色：角色名出现在消息开头时按它上色
@@ -186,6 +188,7 @@ const handleSend = async () => {
     question: value,
     steps: [],
     answer: '',
+    result: null,
     error: '',
     done: false,
     elapsed: 0,
@@ -217,8 +220,10 @@ const handleSend = async () => {
     onError: (message) => {
       round.error = message || '分析失败，请稍后重试'
       round.answer = ''
+      round.result = null
     },
-    onDone: () => {
+    onDone: (payload) => {
+      round.result = payload?.result || null
       round.done = true
       scrollToBottom()
     },
@@ -463,5 +468,17 @@ onUnmounted(() => {
   font-size: 12px;
   color: var(--app-text-secondary);
   font-variant-numeric: tabular-nums;
+}
+</style>
+
+<style scoped>
+.msg--assistant {
+  min-width: 0;
+}
+@media (max-width: 768px) {
+  .msg--assistant {
+    width: 100%;
+    max-width: 100%;
+  }
 }
 </style>
