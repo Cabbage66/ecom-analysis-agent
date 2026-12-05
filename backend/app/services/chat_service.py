@@ -9,6 +9,15 @@ from sqlalchemy.orm import Session
 from app.database import QuerySessionLocal, query_engine
 from app.services import nl2sql_service
 
+import logging
+from time import perf_counter
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+    datefmt="%Y-%m-%d %H:%M:%S",
+)
+
 # FIXED_REPLY = "已经接收到问题：{question}，当前为对话骨架，未接入大模型"
 
 
@@ -47,7 +56,10 @@ def stream_chat(
     yield _sse("status", {"message": "已经收到问题，准备生成查询语句..."})
 
     try:
+        started = perf_counter()
         sql = nl2sql_service.generate_sql(question)
+        logging.info("SQL 生成耗时：%.2f 秒", perf_counter() - started)
+        logging.info("模型原始 SQL：%s", sql)
     except ValueError as exc:
         yield _sse("error", {"message": str(exc)})
         return
@@ -67,8 +79,10 @@ def stream_chat(
     try:
         if query_engine is None:
             raise ValueError("请配置只读查询数据库连接")
+        started = perf_counter()
         with QuerySessionLocal() as db:
             safe_sql, rows, truncated = nl2sql_service.execute_select(db, sql)
+        logging.info("校验与查询耗时：%.2f 秒", perf_counter() - started)
 
         result_payload = {
             "sql": safe_sql,
@@ -81,11 +95,9 @@ def stream_chat(
     except ValueError as exc:
         yield _sse("error", {"message": str(exc)})
         return
-    except Exception as exc:
-        import traceback
-
-        traceback.print_exception(exc)
-        yield _sse("error", {"message": "执行查询操作异常，请稍后重试"})
+    except Exception:
+        logging.exception("查询结果处理失败")
+        yield _sse("error", {"message": "查询处理失败，请检查后端日志"})
         return
     yield _sse("status", {"message": "查询成功，正在整理结果"})
     summary = f"查询完成，共查询到 {len(rows)} 行"

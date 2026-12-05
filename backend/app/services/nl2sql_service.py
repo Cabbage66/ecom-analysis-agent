@@ -1,5 +1,6 @@
 from app.services import llm_service
 import re
+import logging
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -172,6 +173,7 @@ def execute_select(
     )
 
     try:
+        logging.info("最终执行 SQL：%s", safe_sql)
         result = db.execute(text(safe_sql))
         try:
             # mappings为按列读取，
@@ -180,6 +182,9 @@ def execute_select(
             # rows最后是字典？
         finally:
             result.close()
+    except Exception as exc:
+        logging.exception("数据库查询执行失败")
+        raise ValueError("查询执行失败，请检查查询条件或联系管理员") from exc
     except Exception as exc:
         import traceback
 
