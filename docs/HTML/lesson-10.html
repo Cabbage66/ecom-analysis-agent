@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: file:; style-src 'self'; script-src 'self'; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'"><title>10. 查询路由与自动选择检索方式 · 青戈离线笔记</title><link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head><body><header><button class="tool menu-toggle" aria-label="展开课程目录" type="button">目录</button><a class="brand" href="index.html">青戈<span> / </span>学习笔记</a><span class="badge">OFFLINE EDITION</span><div class="header-tools"><a class="tool markdown-button" href="../Markdown/lesson-10.md">Markdown</a><button id="theme-toggle" class="tool" type="button" aria-label="切换深浅主题">◐ 主题</button></div></header><div class="layout"><aside class="sidebar" aria-label="课程大纲"><p class="side-eyebrow">COURSE NOTEBOOK</p><p class="side-heading">电商数据分析 Agent</p><div class="side-meta">FastAPI + LangGraph · 离线笔记</div><label class="sr-only" for="course-search" >筛选课程</label><input id="course-search" class="search" type="search" placeholder="筛选章节…" aria-label="筛选课程章节"><ol class="course-list"><li><a class="course-link" href="lesson-01.html"><span class="num">01</span><span>项目介绍与成品演示</span></a></li><li><a class="course-link" href="lesson-02.html"><span class="num">02</span><span>环境配置和项目脚手架导入运行</span></a></li><li><a class="course-link" href="lesson-03.html"><span class="num">03</span><span>开发商品、订单、评价业务模块展示</span></a></li><li><a class="course-link missing" href="index.html#lesson-04"><span class="num">04</span><span>SSE对话骨架与固定回复<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-05"><span class="num">05</span><span>接入大模型实现自然语言转SQL<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-06"><span class="num">06</span><span>SQL校验与执行查询<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link" href="lesson-07.html"><span class="num">07</span><span>接入向量模型与建立索引</span></a></li><li><a class="course-link" href="lesson-08.html"><span class="num">08</span><span>手写相似度算法与语义检索</span></a></li><li><a class="course-link" href="lesson-09.html"><span class="num">09</span><span>数据库回查与语义检索展示</span></a></li><li><a class="course-link active" href="lesson-10.html" aria-current="page"><span class="num">10</span><span>查询路由与自动选择检索方式</span></a></li><li><a class="course-link" href="lesson-11.html"><span class="num">11</span><span>多轮对话：补全指代与省略</span></a></li><li><a class="course-link" href="lesson-12.html"><span class="num">12</span><span>查询范围澄清与日期边界</span></a></li><li><a class="course-link" href="lesson-13.html"><span class="num">13</span><span>用LangGraph组织查询状态与分支</span></a></li><li><a class="course-link" href="lesson-14.html"><span class="num">14</span><span>将图执行接入SSE对话</span></a></li><li><a class="course-link" href="lesson-15.html"><span class="num">15</span><span>从手写向量检索迁移到 Chroma</span></a></li><li><a class="course-link" href="lesson-16.html"><span class="num">16</span><span>SQL 有限修复与语义相关性核对</span></a></li><li><a class="course-link" href="lesson-17.html"><span class="num">17</span><span>补充语义检索与评价证据合并</span></a></li><li><a class="course-link" href="lesson-18.html"><span class="num">18</span><span>根据证据生成流式回答</span></a></li><li><a class="course-link missing" href="index.html#lesson-19"><span class="num">19</span><span>受控动作与人工确认全闭环<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-20"><span class="num">20</span><span>运行追踪、确认恢复与观测看板<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-21"><span class="num">21</span><span>用 MCP 解耦查询工具（Server + Client）<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-22"><span class="num">22</span><span>多模态扩展：买家晒图接入语义检索<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-23"><span class="num">23</span><span>首页巡检、边界收尾与 Agent 自动化评测<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-24"><span class="num">24</span><span>加餐 01｜MySQL 持久化检查点与动作幂等键<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-25"><span class="num">25</span><span>加餐 02｜BM25 + 向量 + Rerank 混合检索与 Token 成本监控<span class="missing-mark">未下载</span></span></a></li></ol><div class="sidebar-footer"><a href="index.html">总览与完整性说明</a><br>15 / 25 节已保存 · 仅供本地阅读</div></aside><main class="page"><div class="eyebrow">LESSON 10 / 25</div><h1>10. 查询路由与自动选择检索方式</h1><div class="page-meta"><span>9 个代码块 · 1 幅 SVG 图解</span><a href="https://ai.codenice.cn/learn/ecom-analysis-agent/d5642cfa9048421daff2517f243ac7d4?pane=note" rel="noreferrer noopener">原课程页面 ↗</a></div><div class="prose-body"><div class="prose-body"><p>上一节通过 <code>商品语义：</code>、<code>评价语义：</code> 选择检索入口。本节移除这段前缀判断，让程序根据问题自动选择已有的查询函数：</p>
+<div class="table-scroll" role="region" aria-label="正文表格" tabindex="-1"><table>
+<thead>
+<tr>
+<th>问题</th>
+<th>查询方式</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>查询订单 id = 19</td>
+<td>SQL</td>
+<td>订单编号需要精确匹配</td>
+</tr>
+<tr>
+<td>订单总共有多少笔</td>
+<td>SQL</td>
+<td>统计需要计算符合条件的全部数据</td>
+</tr>
+<tr>
+<td>洗衣液 2L 有哪些评价</td>
+<td>SQL</td>
+<td>完整商品名可以作为明确筛选条件</td>
+</tr>
+<tr>
+<td>评分低于 3 分的评价</td>
+<td>SQL</td>
+<td>评分条件需要精确过滤</td>
+</tr>
+<tr>
+<td>适合日常清洁的商品</td>
+<td>商品语义检索</td>
+<td>按商品描述的含义寻找候选</td>
+</tr>
+<tr>
+<td>香味清淡、不刺鼻的评价</td>
+<td>评价语义检索</td>
+<td>不要求评价原文包含同样的关键词</td>
+</tr>
+</tbody>
+</table></div>
+<p>“查询路由”就是在执行查询之前，选择使用哪条流程。已有的 SQL 生成与校验、向量检索和数据库回查继续使用，不把这些功能重新实现一遍。</p>
+<p>开始前，确认第 9 节的 <code>semantic_service.search_records()</code>、<code>TOP_K</code>、<code>QueryResult.vue</code> 和 <code>done.result</code> 展示已经可用。</p>
+<h2 id="section-01">1. 为什么先用规则选择</h2>
+<p>大模型可以判断查询意图，但需要新增提示词、解析模型返回值，并处理判断失败。本节先用规则组织已有查询能力：明确编号、完整商品名、统计和筛选条件优先走 SQL，其余问题按商品或评价选择语义检索。规则本身不调用聊天模型。</p>
+<p>这里将“选择查询方式”与“生成 SQL”分开。SQL 路径仍需调用聊天模型，语义路径仍需调用向量模型；省去的是额外的模型路由请求。需要更复杂的意图识别时，可以扩展路由函数或接入模型判断，后面的查询函数不必随之改写。</p>
+<p>这些规则是本节覆盖的表达方式，不能理解成通用自然语言分类器。商品名先匹配数据库里的完整名称，不自动识别简称；没有明确条件、也未指定商品或产品的问题默认进入评价语义检索，仍可能返回不相关候选。</p>
+<div class="diagram"><figure class="diagram"><img src="assets/diagram-10-01.svg" alt="第10节图解 1" class="diagram-image"></figure></div>
+<p>图中的判断顺序就是代码顺序。例如“哪些商品的订单最多”同时包含商品和统计含义，必须先走 SQL，不能先看到“商品”就进入语义检索。</p>
+<h2 id="section-02">2. 新增查询路由服务</h2>
+<p>新建 <code>backend/app/services/query_router_service.py</code>，写入以下完整代码。使用已有的 SQLAlchemy 依赖，不修改 <code>requirements.txt</code>。</p>
+<div class="codeblock" data-language="python"><div class="codebar"><span>python</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>import re
+
+from sqlalchemy import text
+
+from app.database import QuerySessionLocal, query_engine
+
+
+# 编号、统计与明确筛选条件优先交给 SQL，避免拿五条候选代替全量查询。
+STRUCTURED_PATTERN = re.compile(
+    r"订单|(?&lt;![A-Za-z0-9])EO\d{6,}(?![A-Za-z0-9])|库存|价格|售价|销量|销售额|金额|"
+    r"(?:商品|产品|评价|评论)\s*(?:id|编号)\s*[:：=]?\s*\d+|"
+    r"统计|数量|总数|总计|总共|合计|平均|排名|最多|最少|最高|最低|占比|多少|几\s*[个条笔件]|"
+    r"低分|上架|下架|待复核|"
+    r"(?:评分|星级)\s*(?:[&lt;&gt;=≤≥]+|低于|高于|不超过|不少于)?\s*\d|"
+    r"[1-5一二两三四五]\s*(?:分(?!\s*钟)|星)|\d+(?:\.\d+)?\s*元|"
+    r"(?:最近|过去|近)\s*[0-9一二两三四五六七八九十]+\s*(?:天|日|周|月)|"
+    r"今天|昨天|本周|上周|本月|上月|今年|\d{4}[-年]\d{1,2}",
+    re.IGNORECASE,
+)
+
+
+def load_product_names() -&gt; list[str]:
+    """读取当前商品完整名称，供路由判断问题是否点名商品。"""
+    # 没有只读连接就无法读取名称，直接提示配置，不把查询失败当成没有商品。
+    if query_engine is None:
+        raise ValueError("请先配置 QUERY_DATABASE_URL")
+    with QuerySessionLocal() as db:
+        return list(db.execute(text("SELECT name FROM products ORDER BY id")).scalars())
+
+
+def decide_query_route(question: str, product_names: list[str]) -&gt; dict[str, str]:
+    """接收问题和已知商品名，返回查询方式、语义类型及选择理由。"""
+    question = question.strip()
+    # 空问题无法选择查询方式，拒绝后不调用任何模型。
+    if not question:
+        raise ValueError("对话内容不能为空")
+
+    # 明确条件优先，不能用语义候选的数量和内容冒充筛选或统计结果。
+    if STRUCTURED_PATTERN.search(question):
+        return {"route": "sql", "kind": "", "reason": "检测到编号、统计或明确筛选条件"}
+
+    # 点名完整商品时可按名称精确查询；空名称不参与匹配。
+    if any(name and name in question for name in product_names):
+        return {"route": "sql", "kind": "", "reason": "检测到完整商品名"}
+
+    # 同时提到商品和评价时，以评价为检索对象，避免返回商品描述。
+    if "评价" in question or "评论" in question:
+        return {"route": "semantic", "kind": "review", "reason": "按评价内容的含义检索"}
+
+    # 没有明确条件且在寻找商品时，使用商品描述向量。
+    if "商品" in question or "产品" in question:
+        return {"route": "semantic", "kind": "product", "reason": "按商品描述的含义检索"}
+
+    return {"route": "semantic", "kind": "review", "reason": "未识别到明确条件，默认检索评价"}</code></pre></div>
+<h3 id="section-03">2.1 路由结果包含什么</h3>
+<div class="table-scroll" role="region" aria-label="正文表格" tabindex="-1"><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>取值与用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>route</code></td>
+<td><code>sql</code> 或 <code>semantic</code>，决定调用哪类查询函数</td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td>语义查询使用 <code>product</code> 或 <code>review</code>；SQL 查询为空字符串</td>
+</tr>
+<tr>
+<td><code>reason</code></td>
+<td>说明为什么选择这条流程，用于过程区展示和排错</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>load_product_names()</code> 只读取名称，不重新建立向量索引。<code>scalars()</code> 取出每行第一列的名称，<code>list(...)</code> 将结果变成字符串列表。当前数据量较小，每轮读取一次，能够看到新增商品；读取失败时直接报错。</p>
+<p><code>decide_query_route()</code> 不访问数据库，也不调用模型，同样的问题和商品名列表会得到同样的路由结果。<code>re.compile()</code> 将支持的表达整理成一个匹配规则；<code>re.IGNORECASE</code> 让 <code>id</code>、<code>ID</code> 和订单号前缀的大小写不影响匹配。</p>
+<p>订单号两边的 <code>(?&lt;![A-Za-z0-9])</code>、<code>(?![A-Za-z0-9])</code> 分别检查前后不是英文字母或数字，防止从更长的英数字标识中截出一段编号，同时允许编号紧邻中文，例如“查询EO20260018的评价”。这里不用 <code>\b</code>，因为 Python 正则将中文和英数字都视为单词字符，中文与编号之间不一定存在单词边界。</p>
+<p>“低分”沿用 SQL 提示词中的 <code>rating &lt;= 2</code> 口径；上架、下架与待复核对应已有状态字段。这些词只影响路由选择，具体 SQL 仍由 <code>generate_sql()</code> 生成，再经过校验。路由不是执行权限检查，写操作仍应被 SQL 生成规则、校验器和数据库只读权限拒绝。</p>
+<p>“数量、总数、总计、几件”等表达也属于统计意图，必须进入 SQL 路径。“商品／产品”和“评价／评论”的编号写法使用同一套规则，避免明确编号的问题退回语义候选。</p>
+<p>评分中的 <code>分(?!\s*钟)</code> 表示“分”后面不能紧跟“钟”，中间允许有空格。因此“三分钟清洁”不会被当成“三分评价”。这类商品用途描述仍按含义检索，只返回候选，不保证候选满足精确时长。</p>
+<p><code>any(...)</code> 只需找到一个完整商品名就成立。“洗衣液 2L”会匹配同名商品，“洗衣液”不会自动补成完整名称。这里也不是严格的实体识别，例如在否定句中提到商品名仍可能命中；需要精确理解否定和复杂指代时，应扩展规则或使用模型判断。</p>
+<h3 id="section-04">2.2 先验证路由，不调用模型</h3>
+<p>在 <code>backend</code> 目录的 PowerShell 终端运行。下面使用显式商品名列表，因此这组验证也不连接数据库：</p>
+<div class="codeblock" data-language="powershell"><div class="codebar"><span>powershell</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>.\.venv\Scripts\python.exe -c "from app.services.query_router_service import decide_query_route; names = ['洗衣液 2L']; print(decide_query_route('查询订单 id = 19', names)); print(decide_query_route('洗衣液 2L 有哪些评价', names)); print(decide_query_route('适合日常清洁的商品', names)); print(decide_query_route('香味清淡、不刺鼻的商品的评价', names))"</code></pre></div>
+<p>依次检查 <code>route/kind</code> 为 <code>sql/空字符串</code>、<code>sql/空字符串</code>、<code>semantic/product</code> 和 <code>semantic/review</code>。<code>reason</code> 用于解释选择，不参与 SQL 生成或向量打分。</p>
+<h3 id="section-05">2.3 补充编号查询的 SQL 提示规则</h3>
+<p>路由能识别编号，还需要 SQL 模型把编号简写理解成查询需求。在 <code>backend/app/services/nl2sql_service.py</code> 的 <code>SYSTEM_PROMPT</code> 多行字符串内，紧接“写操作、缺少必要数据或查询条件不明确时，只输出 UNSUPPORTED。”之后追加以下文字，保留其他规则：</p>
+<div class="codeblock" data-language="latex"><div class="codebar"><span>latex</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>“产品”与“商品”都指 products，“评论”与“评价”都指 reviews。
+仅给出明确业务对象和 ID 或编号，例如“产品 ID=8”“评论编号 19”，也视为查询请求。
+未指定返回字段时返回该记录的业务明细，按对应表的 id 精确匹配；用户给出的 ID 是查询条件，不是模型编造的 ID。</code></pre></div>
+<p>这里修改的是已有提示词内容，<code>generate_sql()</code> 和 SQL 校验函数保持原样。它让简写编号与完整问句使用相同的查询含义；实际生成的 SQL 仍必须经过校验，模型返回 <code>UNSUPPORTED</code> 时仍按错误处理，不能退回未经编号过滤的语义候选。</p>
+<h2 id="section-06">3. 替换对话服务的入口选择</h2>
+<p>修改文件：<code>backend/app/services/chat_service.py</code>。</p>
+<div class="table-scroll" role="region" aria-label="正文表格" tabindex="-1"><table>
+<thead>
+<tr>
+<th>位置</th>
+<th>修改方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>导入区域</td>
+<td>统一为下方导入，新增 <code>query_router_service</code>，其余依赖继续使用</td>
+</tr>
+<tr>
+<td><code>_json_value()</code>、<code>_sse()</code>、<code>_reply_chunks()</code>、<code>logger</code></td>
+<td>保留已有定义</td>
+</tr>
+<tr>
+<td><code>stream_chat()</code></td>
+<td>用下方完整函数替换，移除原来的四种前缀匹配循环</td>
+</tr>
+<tr>
+<td><code>nl2sql_service.py</code> 的 <code>SYSTEM_PROMPT</code></td>
+<td>按前面的说明补充编号简写与同义对象规则；保留已有函数</td>
+</tr>
+<tr>
+<td><code>semantic_service.py</code>、前端组件、接口文件</td>
+<td>使用已有实现，无需新增接口或事件类型</td>
+</tr>
+</tbody>
+</table></div>
+<p>将文件开头的导入区域统一为：</p>
+<div class="codeblock" data-language="python"><div class="codebar"><span>python</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>from datetime import date, datetime
+from decimal import Decimal
+import json
+import logging
+from time import perf_counter
+import traceback
+from typing import Any, Generator
+
+from openai import APIError
+
+from app.database import QuerySessionLocal, query_engine
+from app.services import nl2sql_service, query_router_service, semantic_service</code></pre></div>
+<p>这里统一采用模块调用方式，如 <code>semantic_service.search_records(...)</code>。原来直接导入的 <code>TOP_K</code>、<code>search_records</code> 不再需要，避免两种调用方式混用。模块级的 <code>logger = logging.getLogger(__name__)</code> 继续保留。</p>
+<p>下面是完整替换函数，包含路由、语义和 SQL 三部分。空问题检查最先执行；路由只选择执行路径，不生成答案。</p>
+<div class="codeblock" data-language="python"><div class="codebar"><span>python</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>def stream_chat(
+    question: str, user_id: int | None = None
+) -&gt; Generator[str, None, None]:
+    """SSE对话  按协议下发一次对话事件"""
+    # 空白问题在入口处拒绝，避免继续读取商品名或请求模型。
+    if not question.strip():
+        yield _sse("error", {"message": "对话内容不能为空"})
+        return
+
+    # status 只更新过程区，让页面先显示当前处理步骤。
+    yield _sse("status", {"message": "正在判断查询的方式..."})
+
+    try:
+        # 从只读库取得完整商品名，作为精确名称匹配的依据。
+        product_names = query_router_service.load_product_names()
+        # 规则返回查询方式、语义类型和理由，这一步不调用聊天模型。
+        decision = query_router_service.decide_query_route(question, product_names)
+    except ValueError as exc:
+        # 输入或只读连接配置检查未通过，直接展示明确原因并结束。
+        yield _sse("error", {"message": str(exc)})
+        return
+    except Exception:
+        # 其他异常返回统一提示，避免向页面暴露内部异常细节。
+        logger.exception("查询路由失败")
+        yield _sse("error", {"message": "查询路由失败，请检查后端的日志和数据库配置"})
+        return
+
+    # 英文标识供程序判断，中文名称只用于页面展示。
+    route = decision["route"]
+    # 映射中没有对应值时显示兜底文字，不改变实际的路由结果。
+    route_lable = {"sql": "SQL查询", "semantic": "语义检索"}.get(route, "未知路由")
+
+    yield _sse(
+        "status",
+        {"message": f"路由选择：【{route_lable}】，原因：{decision['reason']}"},
+    )
+    # 只有语义路由进入此分支；查询结束后返回，防止继续生成 SQL。
+    if decision["route"] == "semantic":
+        try:
+            # product 和 review 决定检索哪一类向量及回查哪张业务表。
+            kind = decision["kind"]
+            # 展示中文类型，传给检索服务的 kind 仍保留英文值。
+            kind_lable = {"product": "商品", "review": "评价"}.get(kind, "数据")
+            # 将本轮检索对象告知页面，便于核对分流是否正确。
+            yield _sse("status", {"message": f"正在进行{kind_lable}的语义检索"})
+            # 将问题向量化、排序候选，并按候选顺序回查原始记录。
+            rows = semantic_service.search_records(
+                question, kind
+            )  # 检索与回查一步完成。
+
+            # 统一结果结构，让两条查询路径复用同一个表格组件。
+            result_payload = {
+                "sql": "",  # 语义检索没有生成sql，前端可以隐藏sql的语句显示区域
+                # 用首行字典的键确定列顺序；没有数据时返回空列。
+                "columns": list(rows[0]) if rows else [],
+                # 将 Decimal、日期等转成可传输的值，再还原为列表和字典。
+                "rows": json.loads(
+                    json.dumps(rows, ensure_ascii=False, default=_json_value)
+                ),
+                "truncated": False,  # 语义结果受 Top K 限制，不使用 SQL 截断标记。
+            }
+            # 在 try 内提前序列化完成事件，失败时不发送成功摘要。
+            done_event = _sse("done", {"result": result_payload})
+        except ValueError as exc:
+            # 问题或索引检查未通过，发送错误后结束，不进入成功输出。
+            yield _sse("error", {"message": str(exc)})
+            return
+        except Exception:
+            # 其他异常返回统一提示，避免向页面暴露内部异常细节。
+            yield _sse("error", {"message": "语义检索失败，请检查后端的日志和索引设置"})
+            return
+
+        # 异常分支均已 return；能执行到这里说明检索与结果构造成功。
+        # 摘要只说明候选数量，是否相关仍需查看原文。
+        yield _sse(
+            "token",
+            {
+                "content": f"找到{len(rows)}条相似的语义结果（最多展示 {semantic_service.TOP_K} 条，请结合原文判断）"
+            },
+        )
+        # done 携带表格结果，并触发前端结束加载和计时。
+        yield done_event
+        return  # 结束本轮，防止同一问题继续进入 SQL 生成。
+
+    # 语义分支已在前面返回，执行到这里说明选择的是 SQL 查询。
+    yield _sse("status", {"message": "准备生成查询语句..."})
+
+    try:
+        # 保存起始时刻，后面用时间差记录本段处理耗时。
+        started = perf_counter()
+        # 模型只生成待校验 SQL；返回 UNSUPPORTED 时由服务转为 ValueError。
+        sql = nl2sql_service.generate_sql(question)
+        logger.info("大模型生成SQL耗时：%.2f 秒", perf_counter() - started)
+
+        # 记录模型原始输出，便于与后面实际执行的安全 SQL 对照。
+        logger.info("原始的SQL：%s", sql)
+    except ValueError as exc:
+        # 模型拒绝查询或配置检查未通过，展示原因后结束。
+        yield _sse("error", {"message": str(exc)})
+        return
+    except APIError:
+        # SDK 调用失败与查询条件错误分开提示，便于检查服务和 API 配置。
+        yield _sse(
+            "error", {"message": "大模型调用失败，请检查服务地址、模型的状态和API余额"}
+        )
+        return
+    except Exception:
+        # 其他异常返回统一提示，避免向页面暴露内部异常细节。
+        yield _sse("error", {"message": "生成SQL失败，请稍后重试"})
+        return
+
+    # 生成成功不代表可以直接执行，下一步仍需校验并限制查询范围。
+    yield _sse("status", {"message": "SQL生成成功，正在做结构校验"})
+
+    try:
+        # 没有只读查询引擎时拒绝执行，避免使用未配置的数据库会话。
+        if query_engine is None:
+            raise ValueError("请配置只读查询数据库连接")
+        # 独立管理只读查询会话；离开 with 后释放会话资源。
+        with QuerySessionLocal() as db:
+            started = perf_counter()
+            # 校验 SQL、补充行数与超时限制后执行，返回查询结果和截断标记。
+            safe_sql, rows, truncated = nl2sql_service.execute_select(db, sql)
+            logger.info("SQL校验和执行查询耗时：%.2f 秒", perf_counter() - started)
+        # 统一结果结构，让两条查询路径复用同一个表格组件。
+        result_payload = {
+            # 展示实际执行的 SQL，而不是模型尚未校验的原始输出。
+            "sql": safe_sql,
+            # 用首行字典的键确定列顺序；没有数据时返回空列。
+            "columns": list(rows[0]) if rows else [],
+            # 将 Decimal、日期等转成可传输的值，再还原为列表和字典。
+            "rows": json.loads(
+                json.dumps(rows, ensure_ascii=False, default=_json_value)
+            ),
+            "truncated": truncated,
+        }
+        # 在 try 内提前序列化完成事件，失败时不发送成功摘要。
+        done_event = _sse("done", {"result": result_payload})
+    except ValueError as exc:
+        # SQL 校验或业务条件检查失败，报错后结束，不回退到语义检索。
+        yield _sse("error", {"message": str(exc)})
+        return
+    except Exception as exc:
+        # 其他异常返回统一提示，避免向页面暴露内部异常细节；在后端输出完整异常。
+        traceback.print_exception(exc)
+        yield _sse("error", {"message": "执行查询操作异常，请稍后重试"})
+        return
+    # 只有查询和结果序列化均成功，才发送下面的成功摘要。
+    yield _sse("status", {"message": "查询成功，正在整理结果"})
+    # len(rows) 是返回行数；聚合查询的业务总量应读取表格中的统计字段。
+    summary = f"查询完成，共查询到 {len(rows)}行；统计值请查看表格"
+    # 取满行数上限可能仍有更多数据，提示截断但不把它说成确定事实。
+    if truncated:
+        summary += "已达到查询行数的上限，可能还有更多记录"
+    # token.content 使用字符串，由前端追加到回答区。
+    yield _sse("token", {"content": summary})
+
+    # done 携带表格结果，并触发前端结束加载和计时。
+    yield done_event</code></pre></div>
+<h3 id="section-07">3.1 重点检查数据怎样流转</h3>
+<p>路由返回的 <code>kind</code> 只在语义分支使用。用户的原问题保持不变，SQL 生成和语义检索各自接收它，不再先切掉前缀。</p>
+<p><code>decision</code> 没有写进 <code>done.result</code>，选择理由通过已有的 <code>status.message</code> 发送。前端过程区会直接显示理由，表格继续读取 <code>columns</code>、<code>rows</code>、<code>sql</code>、<code>truncated</code>，无需修改解析协议。</p>
+<p>成功摘要放在对应的 <code>try/except</code> 之后。异常分支发送 <code>error</code> 后立即 <code>return</code>，所以失败时不会再发送成功摘要或 <code>done</code>。语义分支成功后也有 <code>return</code>，因此不会同时触发 SQL 流程。</p>
+<p>SQL 的 <code>token.content</code> 使用字符串，与事件协议保持一致。摘要说的是“返回多少行”，不能把聚合查询返回的一行理解成只有一笔订单，实际统计值以表格里的字段为准。</p>
+<h2 id="section-08">4. 在终端和页面验证</h2>
+<h3 id="section-09">4.1 终端检查完整事件</h3>
+<p>在 <code>backend</code> 目录 PowerShell 终端运行。该命令会真实读取商品名，并根据路由调用已经配置的模型和数据库：</p>
+<div class="codeblock" data-language="powershell"><div class="codebar"><span>powershell</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>.\.venv\Scripts\python.exe -c "from app.services.chat_service import stream_chat; print(''.join(stream_chat('香味清淡、不刺鼻的评价')))"</code></pre></div>
+<p>应先看到判断查询方式和选择理由，之后出现语义检索状态、摘要与 <code>done</code>。<code>done.result.sql</code> 为空，记录中包含原文和 <code>similarity</code>；这些记录只是相近候选，不是严格筛选结果。</p>
+<p>再验证订单查询：</p>
+<div class="codeblock" data-language="powershell"><div class="codebar"><span>powershell</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>.\.venv\Scripts\python.exe -c "from app.services.chat_service import stream_chat; print(''.join(stream_chat('查询订单 id = 19')))"</code></pre></div>
+<p>应看到 SQL 路由理由、SQL 生成与校验状态，最后是查询摘要和包含执行 SQL 的结果。具体订单是否存在取决于当前数据库，不把固定行数作为验收条件。</p>
+<p>最后直接验证后端的空问题分支。它不应查询数据库或调用模型，只返回一条 <code>error</code> 事件：</p>
+<div class="codeblock" data-language="powershell"><div class="codebar"><span>powershell</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>.\.venv\Scripts\python.exe -c "from app.services.chat_service import stream_chat; print(''.join(stream_chat('   ')))"</code></pre></div>
+<h3 id="section-10">4.2 页面检查三条路径与优先级</h3>
+<p>按第 5 节 5.1 的方式启动后端和前端；后端已运行时确认保存后的函数已重新加载。下面使用课程示例数据，其中商品表含完整名称 <code>洗衣液 2L</code>；使用自建数据时替换为实际商品名。登录后在“数据分析对话”中依次输入以下问题，均无需添加前缀：</p>
+<div class="table-scroll" role="region" aria-label="正文表格" tabindex="-1"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th>应观察到的行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>查询订单 id = 19</td>
+<td>SQL 路径，结果可以展开执行 SQL</td>
+</tr>
+<tr>
+<td>儿童益智积木 有哪些评价</td>
+<td>完整名称匹配后走 SQL，检查查询条件和商品归属</td>
+</tr>
+<tr>
+<td>订单总共有多少笔</td>
+<td>SQL 聚合，统计值在表格中；不使用五条向量候选计算总量</td>
+</tr>
+<tr>
+<td>商品数量、评价总数、商品总计几件</td>
+<td>SQL 聚合，返回统计值，不返回五条语义候选</td>
+</tr>
+<tr>
+<td>产品 ID=8、评论编号 19</td>
+<td>SQL 路径，分别按商品 ID 和评价 ID 精确查询</td>
+</tr>
+<tr>
+<td>评分低于 3 分的评价</td>
+<td>SQL 路径，返回记录的评分应满足条件</td>
+</tr>
+<tr>
+<td>低分评价</td>
+<td>SQL 路径，沿用评分不高于 2 分的口径</td>
+</tr>
+<tr>
+<td>已下架的商品</td>
+<td>SQL 路径，检查 <code>shelf_status</code> 是否按 <code>off_shelf</code> 筛选</td>
+</tr>
+<tr>
+<td>适合日常清洁的商品</td>
+<td>商品语义检索，最多五条，含商品描述和相似度</td>
+</tr>
+<tr>
+<td>香味清淡、不刺鼻的评价</td>
+<td>评价语义检索，最多五条，含评价原文和所属商品</td>
+</tr>
+<tr>
+<td>与商品香味有关的评价</td>
+<td>同时包含商品和评价时检索评价，不返回商品描述</td>
+</tr>
+<tr>
+<td>商品价格低于 50 元</td>
+<td>明确价格条件优先走 SQL，不被“商品”一词分流到向量检索</td>
+</tr>
+<tr>
+<td>有没有三分钟就能完成清洁的商品</td>
+<td>商品语义检索，不把“三分”误当成评分；返回候选不代表满足精确时长</td>
+</tr>
+</tbody>
+</table></div>
+<p>输入为空或全是空格时，页面发送按钮禁用；通过回车提交时显示“请先输入问题”，不会进入后端或启动本轮加载。后端判空使用前面的终端命令单独验证。</p>
+<p>向量或聊天服务调用失败时，页面显示对应错误，后端日志保留异常；失败不应再出现本轮成功结果。</p>
+<p>这两种语义检索仍沿用第 8、9 节的 Top K 与原文展示，不设置新的相关性阈值，也不根据候选自动生成业务结论。</p>
+<h2 id="section-11">5. 路由结果不符合预期时</h2>
+<p>先查看过程区的选择理由，再判断查询函数本身是否出错，避免把“选错查询方式”和“选对路径但查询失败”混在一起。</p>
+<div class="table-scroll" role="region" aria-label="正文表格" tabindex="-1"><table>
+<thead>
+<tr>
+<th>现象</th>
+<th>检查位置与处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>输入自然语言后仍要求前缀，或过程区没有路由理由</td>
+<td>确认替换的是完整 <code>stream_chat()</code>，且后端已加载新代码</td>
+</tr>
+<tr>
+<td>报 <code>query_router_service</code> 未定义</td>
+<td>检查新增文件路径与导入区域，服务目录已有包结构，无需在 <code>__init__.py</code> 注册函数</td>
+</tr>
+<tr>
+<td>读取商品名失败</td>
+<td>检查只读连接、<code>products</code> 表及后端日志；不把数据库异常当作空商品列表</td>
+</tr>
+<tr>
+<td>商品简称走了语义检索</td>
+<td>本节只匹配完整名称，如 <code>洗衣液 2L</code>；简称归一需要另加规则，不能声称已精确筛选商品</td>
+</tr>
+<tr>
+<td>统计结果只来自五条评价</td>
+<td>确认统计词先匹配 <code>STRUCTURED_PATTERN</code>，检查是否误进语义分支</td>
+</tr>
+<tr>
+<td>SQL 校验或执行失败</td>
+<td>按原错误处理结束；本节不自动改走语义查询，避免用候选片段冒充统计或精确筛选结果</td>
+</tr>
+<tr>
+<td>同时要求语义含义和精确条件，结果只满足部分要求</td>
+<td>当前只选择一条查询路径，还未组合精确过滤与向量排序；核对实际 SQL 或候选原文，不能宣称已支持混合查询</td>
+</tr>
+<tr>
+<td>无关问题也返回评价候选</td>
+<td>默认评价语义检索只是兜底选择，不能证明问题属于电商业务；业务范围判断尚未加入</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-12">6. 补充仅输入商品名时的默认查询规则</h2>
+<p>在 <code>backend/app/services/nl2sql_service.py</code> 的 <code>SYSTEM_PROMPT</code> 多行字符串内追加以下规则，保留已有内容：</p>
+<div class="codeblock" data-language="输出"><div class="codebar"><span>输出</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>用户仅提供完整商品名称时，默认查询该商品的基本信息。
+按 products.name 精确匹配，返回 id、name、category、description、price、stock。</code></pre></div>
+<h2 id="section-13">7. 本节总结</h2>
+<p>本节将临时前缀入口替换为自动查询路由，直接根据自然语言问题选择已有查询能力：</p>
+<ul>
+<li>编号、完整商品名、统计与明确筛选条件优先走 SQL；模糊描述按商品或评价选择语义检索。</li>
+<li>路由规则负责选择流程，SQL 提示词负责说明查询含义，校验器和只读数据库权限负责约束执行。选择了 SQL 路径，也仍可能因查询需求不明确而被拒绝。</li>
+<li>两条查询路径复用原有 SSE 协议和表格组件。<code>status</code> 展示过程，<code>token</code> 发送简短摘要，<code>done.result</code> 提供结果；失败时发送 <code>error</code> 后立即结束。</li>
+<li>验证既要检查返回内容，也要检查路由是否正确，并覆盖统计问法、编号同义名称、“分／分钟”等容易误判的表达。语义候选不能代替全量统计或精确筛选结果。</li>
+</ul>
+<p>当前每轮仍独立处理问题，只根据本轮文字和商品名列表判断，不会自动理解上一轮提到的对象。</p>
+<h2 id="section-14">8. 本节代码下载</h2>
+<p>本节结束代码：<a href="https://github.com/codenice-ai-org/ecom-analysis-agent/releases/tag/lesson-10-end" target="_blank" rel="noreferrer noopener" title="GitHub 私有仓库，需登录已获授权的账号并接受邀请" class="external-link">lesson-10-end（Release）<span>私有仓库</span></a>。在 Release 页面的 <strong>Assets → Source code (zip)</strong> 下载完整项目。</p>
+<p>下一节处理连续追问。例如，先问“电动牙刷套装的价格是多少”，再问“它有哪些低分评价”，系统需要结合前文，将“它”补全为“电动牙刷套装”，再选择查询方式并执行。重点是明确上下文需要保存哪些信息、追问时如何复用、切换话题时何时清空，以及如何避免不同会话之间互相影响。验证时会对照独立问题与连续追问的结果，检查上下文是否被正确使用。</p>
+</div></div><div class="page-end"><a href="lesson-09.html">← 上一节</a><a href="lesson-11.html">下一节 →</a></div><p class="footer-note">本地整理于 2026-12-09。按已有网页缓存保留正文，不包含课程视频和完整项目仓库。</p></main><nav class="toc" aria-label="本页大纲"><div class="toc-title">本页大纲</div><a class="level-2" href="#section-01">1. 为什么先用规则选择</a><a class="level-2" href="#section-02">2. 新增查询路由服务</a><a class="level-3" href="#section-03">2.1 路由结果包含什么</a><a class="level-3" href="#section-04">2.2 先验证路由，不调用模型</a><a class="level-3" href="#section-05">2.3 补充编号查询的 SQL 提示规则</a><a class="level-2" href="#section-06">3. 替换对话服务的入口选择</a><a class="level-3" href="#section-07">3.1 重点检查数据怎样流转</a><a class="level-2" href="#section-08">4. 在终端和页面验证</a><a class="level-3" href="#section-09">4.1 终端检查完整事件</a><a class="level-3" href="#section-10">4.2 页面检查三条路径与优先级</a><a class="level-2" href="#section-11">5. 路由结果不符合预期时</a><a class="level-2" href="#section-12">6. 补充仅输入商品名时的默认查询规则</a><a class="level-2" href="#section-13">7. 本节总结</a><a class="level-2" href="#section-14">8. 本节代码下载</a></nav></div></body></html>

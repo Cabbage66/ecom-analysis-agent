@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: file:; style-src 'self'; script-src 'self'; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'"><title>08. 手写相似度算法与语义检索 · 青戈离线笔记</title><link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head><body><header><button class="tool menu-toggle" aria-label="展开课程目录" type="button">目录</button><a class="brand" href="index.html">青戈<span> / </span>学习笔记</a><span class="badge">OFFLINE EDITION</span><div class="header-tools"><a class="tool markdown-button" href="../Markdown/lesson-08.md">Markdown</a><button id="theme-toggle" class="tool" type="button" aria-label="切换深浅主题">◐ 主题</button></div></header><div class="layout"><aside class="sidebar" aria-label="课程大纲"><p class="side-eyebrow">COURSE NOTEBOOK</p><p class="side-heading">电商数据分析 Agent</p><div class="side-meta">FastAPI + LangGraph · 离线笔记</div><label class="sr-only" for="course-search" >筛选课程</label><input id="course-search" class="search" type="search" placeholder="筛选章节…" aria-label="筛选课程章节"><ol class="course-list"><li><a class="course-link" href="lesson-01.html"><span class="num">01</span><span>项目介绍与成品演示</span></a></li><li><a class="course-link" href="lesson-02.html"><span class="num">02</span><span>环境配置和项目脚手架导入运行</span></a></li><li><a class="course-link" href="lesson-03.html"><span class="num">03</span><span>开发商品、订单、评价业务模块展示</span></a></li><li><a class="course-link missing" href="index.html#lesson-04"><span class="num">04</span><span>SSE对话骨架与固定回复<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-05"><span class="num">05</span><span>接入大模型实现自然语言转SQL<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-06"><span class="num">06</span><span>SQL校验与执行查询<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link" href="lesson-07.html"><span class="num">07</span><span>接入向量模型与建立索引</span></a></li><li><a class="course-link active" href="lesson-08.html" aria-current="page"><span class="num">08</span><span>手写相似度算法与语义检索</span></a></li><li><a class="course-link" href="lesson-09.html"><span class="num">09</span><span>数据库回查与语义检索展示</span></a></li><li><a class="course-link" href="lesson-10.html"><span class="num">10</span><span>查询路由与自动选择检索方式</span></a></li><li><a class="course-link" href="lesson-11.html"><span class="num">11</span><span>多轮对话：补全指代与省略</span></a></li><li><a class="course-link" href="lesson-12.html"><span class="num">12</span><span>查询范围澄清与日期边界</span></a></li><li><a class="course-link" href="lesson-13.html"><span class="num">13</span><span>用LangGraph组织查询状态与分支</span></a></li><li><a class="course-link" href="lesson-14.html"><span class="num">14</span><span>将图执行接入SSE对话</span></a></li><li><a class="course-link" href="lesson-15.html"><span class="num">15</span><span>从手写向量检索迁移到 Chroma</span></a></li><li><a class="course-link" href="lesson-16.html"><span class="num">16</span><span>SQL 有限修复与语义相关性核对</span></a></li><li><a class="course-link" href="lesson-17.html"><span class="num">17</span><span>补充语义检索与评价证据合并</span></a></li><li><a class="course-link" href="lesson-18.html"><span class="num">18</span><span>根据证据生成流式回答</span></a></li><li><a class="course-link missing" href="index.html#lesson-19"><span class="num">19</span><span>受控动作与人工确认全闭环<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-20"><span class="num">20</span><span>运行追踪、确认恢复与观测看板<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-21"><span class="num">21</span><span>用 MCP 解耦查询工具（Server + Client）<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-22"><span class="num">22</span><span>多模态扩展：买家晒图接入语义检索<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-23"><span class="num">23</span><span>首页巡检、边界收尾与 Agent 自动化评测<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-24"><span class="num">24</span><span>加餐 01｜MySQL 持久化检查点与动作幂等键<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-25"><span class="num">25</span><span>加餐 02｜BM25 + 向量 + Rerank 混合检索与 Token 成本监控<span class="missing-mark">未下载</span></span></a></li></ol><div class="sidebar-footer"><a href="index.html">总览与完整性说明</a><br>15 / 25 节已保存 · 仅供本地阅读</div></aside><main class="page"><div class="eyebrow">LESSON 08 / 25</div><h1>08. 手写相似度算法与语义检索</h1><div class="page-meta"><span>7 个代码块 · 1 幅 SVG 图解</span><a href="https://ai.codenice.cn/learn/ecom-analysis-agent/2ed630ce7d594bd684781d04ac7c8b39?pane=note" rel="noreferrer noopener">原课程页面 ↗</a></div><div class="prose-body"><div class="prose-body"><p>上一节已完成向量模型调用与索引建立。本节手写余弦相似度算法，将问题转换成向量，比较候选向量并排序，返回业务 ID 与分数。数据库回查和页面接入留到第 9 节。</p>
+<p>开始前确认已有以下内容：</p>
+<div class="table-scroll" role="region" aria-label="正文表格" tabindex="-1"><table>
+<thead>
+<tr>
+<th>文件或数据</th>
+<th>本节复用内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>app/services/embedding_service.py</code></td>
+<td><code>embed_texts()</code>，继续使用同一向量模型</td>
+</tr>
+<tr>
+<td><code>app/services/semantic_service.py</code></td>
+<td><code>INDEX_PATH</code>、数据库导入及 <code>rebuild_index()</code></td>
+</tr>
+<tr>
+<td><code>data/semantic_index.json</code></td>
+<td>商品与评价的定位信息和向量</td>
+</tr>
+</tbody>
+</table></div>
+<p>本节只新增 <code>cosine_similarity()</code> 和 <code>search_ids()</code>，先验证算法，再检索商品与评价的候选 ID。沿用第 7 节的模型与索引，不重新建立索引。</p>
+<h2 id="section-01">1. 检索新增概念与准备</h2>
+<h3 id="section-02">1.1 先理解检索新增概念</h3>
+<div class="table-scroll" role="region" aria-label="正文表格" tabindex="-1"><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>本节含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>余弦相似度</td>
+<td>比较向量方向的接近程度，通常分数越大越相近</td>
+</tr>
+<tr>
+<td>Top K</td>
+<td>排序后取前 K 条，本节 K 为 5，便于检查候选</td>
+</tr>
+</tbody>
+</table></div>
+<p>相似度的原理只看方向：问题与每条记录各转成一个向量，比较两个向量的夹角。夹角越小分数越高，向量本身的长短不参与比较。</p>
+<p><img src="assets/image-029aeb7c05a5aa3c.webp" alt="余弦相似度：向量夹角与长度的关系" loading="lazy"></p>
+<p>蓝色是问题向量，绿色是某条记录的向量，橙色弧线标出两者的夹角 <code>θ</code>：<code>θ</code> 越小，<code>cos</code> 值越接近 1。灰色虚线是同一方向但更长的向量，它与绿色向量得到相同分数，说明长短不影响结果；<code>θ</code> 接近 90° 时分数接近 0，方向相反时接近 -1。</p>
+<p>同一条记录换个说法但意思不变，夹角仍然小，分数依然高——这就是用向量检索而不是用关键字匹配的原因。</p>
+<p>相似度不是答案正确的概率，不把 <code>0.8</code> 表示为“80% 正确”。本节返回最相近候选，不设置未经验证的统一阈值。原理参考 <a href="https://developers.openai.com/api/docs/guides/embeddings" target="_blank" rel="noreferrer noopener" class="external-link">向量指南</a>。</p>
+<div class="diagram"><figure class="diagram"><img src="assets/diagram-08-01.svg" alt="第08节图解 1" class="diagram-image"></figure></div>
+<h3 id="section-03">1.2 追加导入与常量</h3>
+<p>在已有 <code>backend/app/services/semantic_service.py</code> 导入区域补充：</p>
+<div class="codeblock" data-language="python"><div class="codebar"><span>python</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>from math import sqrt  # 计算向量长度时开平方。</code></pre></div>
+<p><code>json</code>、<code>text</code>、<code>settings</code>、数据库会话与 <code>embedding_service</code> 模块已由第 7 节导入，不重复添加；调用向量函数沿用第 7 节的模块写法 <code>embedding_service.embed_texts(...)</code>。在已有常量后补充：</p>
+<div class="codeblock" data-language="python"><div class="codebar"><span>python</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>TOP_K = 5  # 每次展示最多五条候选，便于检查相关性。</code></pre></div>
+<p>以下所有检索函数都追加到同一个文件，保留原来的 <code>rebuild_index()</code>。</p>
+<h2 id="section-04">2. 按相似度寻找业务 ID</h2>
+<p>在同一个 <code>semantic_service.py</code> 末尾追加下面两个函数。</p>
+<p><code>cosine_similarity()</code> 计算两个向量的相似度。<code>search_ids()</code> 依次完成类型过滤、模型一致性检查、问题向量化、打分、排序和截取，避免混用不同类型或不同模型的向量。</p>
+<p>余弦相似度的计算分三步：对应数字相乘并求和，计算两个向量的长度，再用前者除以两个长度的乘积。<code>sqrt</code> 计算平方根；这里只理解它用于计算向量长度即可。两个向量必须来自同一模型且维度相同，否则数字的位置没有可比性。</p>
+<p>写成公式就是两个向量的点积除以各自长度的乘积：</p>
+<div class="codeblock" data-language="latex"><div class="codebar"><span>latex</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>cos(a, b) = (a · b) / (|a| × |b|)
+          = (Σ aᵢ·bᵢ) / (√(Σ aᵢ²) × √(Σ bᵢ²))</code></pre></div>
+<p><code>a</code>、<code>b</code> 是两个等长向量；<code>a · b</code> 是点积，即对应位置相乘再求和；<code>|a|</code> 是向量长度，各元素平方求和后开平方。结果介于 -1 与 1 之间，越接近 1 表示方向越接近。下面的代码按这三步依次实现：<code>dot</code> 是点积，<code>left_length</code>、<code>right_length</code> 是两个长度，最后一行做除法。</p>
+<div class="codeblock" data-language="python"><div class="codebar"><span>python</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>def cosine_similarity(left: list[float], right: list[float]) -&gt; float:
+    """接收2个同维度的向量，返回余弦相似度"""
+    # cos(a, b) = (a · b) / (|a| × |b|)
+    #      = (Σ aᵢ·bᵢ) / (√(Σ aᵢ²) × √(Σ bᵢ²))
+    # 参数的 left / right 是来自同一个向量模型的2个等长的浮点向量列表，返回的值介于 -1 和 1之间，越接近1表示越相近
+    if not left or len(left) != len(right):
+        raise ValueError("向量维度不一致，请重建索引")
+    # 把两个相同位置的向量数进行 两两配对  相乘之后再累加求和  得到点积
+    dot = sum(a * b for a, b in zip(left, right))
+    left_length = sqrt(sum(value * value for value in left))
+    right_length = sqrt(sum(value * value for value in right))
+    if left_length == 0 or right_length == 0:
+        raise ValueError("向量的长度不能为0")
+    return dot / (left_length * right_length)
+
+
+def search_ids(question: str, kind: str) -&gt; list[dict]:
+    """按问题和检索的类型，返回相似度降序排序最高的候选ID和分数"""
+    # [{"id": 1, "score": 0.81}, {"id": 3, "score": 0.71}]
+    if kind not in {"product", "review"}:
+        raise ValueError("检索类型只支持商品和评价")
+    question = question.strip()
+    if not question:
+        raise ValueError("检索问题不能为空")
+    if not INDEX_PATH.exists():
+        raise ValueError("索引文件不存在，请先执行索引重建操作")
+    payload = json.loads(INDEX_PATH.read_text(encoding="utf-8"))
+    if (
+        payload["model"] != settings.EMBEDDING_MODEL
+        or payload["base_url"] != settings.EMBEDDING_BASE_URL
+    ):
+        raise ValueError("向量模型ID或服务地址已变更，请重建索引")
+    candidates = [item for item in payload["records"] if item["kind"] == kind]
+    if not candidates:
+        return []
+    vector = embedding_service.embed_texts([question])[0]
+    hits = []
+    for item in candidates:
+        hits.append(
+            {"id": item["id"], "score": cosine_similarity(vector, item["vector"])}
+        )
+    hits.sort(key=lambda item: item["score"], reverse=True)
+    return hits[:TOP_K]</code></pre></div>
+<p><code>reverse=True</code> 表示从大到小排序；<code>hits[:TOP_K]</code> 取前五条。同一个数字 ID 可以同时存在于商品表与评价表，所以必须先用 <code>kind</code> 区分类型。</p>
+<p>先用终端查看排序，不急着接入页面：</p>
+<div class="codeblock" data-language="powershell"><div class="codebar"><span>powershell</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>python -c "from app.services import semantic_service; print(semantic_service.search_ids('香味清淡、不刺鼻的评价', 'review'))"
+python -c "from app.services import semantic_service; print(semantic_service.search_ids('适合日常清洁的商品', 'product'))"
+python -c "from app.services import semantic_service; print(semantic_service.search_ids('打字的机械键盘', 'product'))"</code></pre></div>
+<p>返回结构示意如下，ID 和分数不代表实际运行结果：</p>
+<div class="codeblock" data-language="输出"><div class="codebar"><span>输出</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>[{'id': 10, 'score': 0.5678108941625425}, {'id': 14, 'score': 0.3714523099154067}...]</code></pre></div>
+<p>本节返回“最相近的候选”，即使问题与所有数据都不相关，也可能返回五条。因此不能把它描述成“符合全部条件的查询结果”。本节检查候选排序；第 9 节回查原文后，再判断内容是否相关。后续有标注样本后，再评估阈值与精确过滤。</p>
+<h2 id="section-05">3. 算法与检索验收</h2>
+<p>在 <code>backend</code> 目录打开终端，激活已有虚拟环境，先用简单向量验证算法。这组输入不调用向量服务：</p>
+<div class="codeblock" data-language="powershell"><div class="codebar"><span>powershell</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>.\.venv\Scripts\Activate.ps1
+python -c "from app.services import semantic_service; print(semantic_service.cosine_similarity([1.0, 0.0], [1.0, 0.0])); print(semantic_service.cosine_similarity([1.0, 0.0], [0.0, 1.0]))"</code></pre></div>
+<p>应依次得到 <code>1.0</code> 和 <code>0.0</code>：前者方向相同，后者两个方向垂直。这个例子帮助检查公式，不表示真实业务问题的分数。</p>
+<p>再执行本节第 2 部分的 <code>search_ids()</code> 命令，分别检查商品和评价候选：</p>
+<div class="table-scroll" role="region" aria-label="正文表格" tabindex="-1"><table>
+<thead>
+<tr>
+<th>检查项</th>
+<th>应观察到的结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>商品或评价检索</td>
+<td>返回该类型候选的 <code>id</code> 与 <code>score</code>，最多五条</td>
+</tr>
+<tr>
+<td>顺序</td>
+<td>分数从高到低；并列分数不要求唯一排序</td>
+</tr>
+<tr>
+<td>空问题</td>
+<td>抛出明确的 <code>ValueError</code>，不调用向量服务</td>
+</tr>
+<tr>
+<td>索引与模型不一致</td>
+<td>提示重建索引，不比较不同模型的向量</td>
+</tr>
+<tr>
+<td>向量长度不一致或零向量</td>
+<td>算法拒绝计算，避免无效比较或除零</td>
+</tr>
+</tbody>
+</table></div>
+<p>ID 和分数随数据及模型变化，不作为固定答案。本节没有读取原始商品或评价，因此返回的是候选 ID，不是业务明细。</p>
+<p>索引不存在时，返回第 7 节建立索引；接口错误先核对地址、密钥和模型；维度不一致则检查是否更换模型或修改索引。算法与候选排序通过后，第 9 节再回查原始记录并接入页面。</p>
+<h2 id="section-06">4. 本节代码下载</h2>
+<p>本节结束代码：<a href="https://github.com/codenice-ai-org/ecom-analysis-agent/releases/tag/lesson-08-end" target="_blank" rel="noreferrer noopener" title="GitHub 私有仓库，需登录已获授权的账号并接受邀请" class="external-link">lesson-08-end（Release）<span>私有仓库</span></a>。在 Release 页面的 <strong>Assets → Source code (zip)</strong> 下载完整项目。</p>
+</div></div><div class="page-end"><a href="lesson-07.html">← 上一节</a><a href="lesson-09.html">下一节 →</a></div><p class="footer-note">本地整理于 2026-12-09。按已有网页缓存保留正文，不包含课程视频和完整项目仓库。</p></main><nav class="toc" aria-label="本页大纲"><div class="toc-title">本页大纲</div><a class="level-2" href="#section-01">1. 检索新增概念与准备</a><a class="level-3" href="#section-02">1.1 先理解检索新增概念</a><a class="level-3" href="#section-03">1.2 追加导入与常量</a><a class="level-2" href="#section-04">2. 按相似度寻找业务 ID</a><a class="level-2" href="#section-05">3. 算法与检索验收</a><a class="level-2" href="#section-06">4. 本节代码下载</a></nav></div></body></html>

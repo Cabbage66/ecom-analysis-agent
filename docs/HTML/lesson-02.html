@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: file:; style-src 'self'; script-src 'self'; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'"><title>02. 环境配置和项目脚手架导入运行 · 青戈离线笔记</title><link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head><body><header><button class="tool menu-toggle" aria-label="展开课程目录" type="button">目录</button><a class="brand" href="index.html">青戈<span> / </span>学习笔记</a><span class="badge">OFFLINE EDITION</span><div class="header-tools"><a class="tool markdown-button" href="../Markdown/lesson-02.md">Markdown</a><button id="theme-toggle" class="tool" type="button" aria-label="切换深浅主题">◐ 主题</button></div></header><div class="layout"><aside class="sidebar" aria-label="课程大纲"><p class="side-eyebrow">COURSE NOTEBOOK</p><p class="side-heading">电商数据分析 Agent</p><div class="side-meta">FastAPI + LangGraph · 离线笔记</div><label class="sr-only" for="course-search" >筛选课程</label><input id="course-search" class="search" type="search" placeholder="筛选章节…" aria-label="筛选课程章节"><ol class="course-list"><li><a class="course-link" href="lesson-01.html"><span class="num">01</span><span>项目介绍与成品演示</span></a></li><li><a class="course-link active" href="lesson-02.html" aria-current="page"><span class="num">02</span><span>环境配置和项目脚手架导入运行</span></a></li><li><a class="course-link" href="lesson-03.html"><span class="num">03</span><span>开发商品、订单、评价业务模块展示</span></a></li><li><a class="course-link missing" href="index.html#lesson-04"><span class="num">04</span><span>SSE对话骨架与固定回复<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-05"><span class="num">05</span><span>接入大模型实现自然语言转SQL<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-06"><span class="num">06</span><span>SQL校验与执行查询<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link" href="lesson-07.html"><span class="num">07</span><span>接入向量模型与建立索引</span></a></li><li><a class="course-link" href="lesson-08.html"><span class="num">08</span><span>手写相似度算法与语义检索</span></a></li><li><a class="course-link" href="lesson-09.html"><span class="num">09</span><span>数据库回查与语义检索展示</span></a></li><li><a class="course-link" href="lesson-10.html"><span class="num">10</span><span>查询路由与自动选择检索方式</span></a></li><li><a class="course-link" href="lesson-11.html"><span class="num">11</span><span>多轮对话：补全指代与省略</span></a></li><li><a class="course-link" href="lesson-12.html"><span class="num">12</span><span>查询范围澄清与日期边界</span></a></li><li><a class="course-link" href="lesson-13.html"><span class="num">13</span><span>用LangGraph组织查询状态与分支</span></a></li><li><a class="course-link" href="lesson-14.html"><span class="num">14</span><span>将图执行接入SSE对话</span></a></li><li><a class="course-link" href="lesson-15.html"><span class="num">15</span><span>从手写向量检索迁移到 Chroma</span></a></li><li><a class="course-link" href="lesson-16.html"><span class="num">16</span><span>SQL 有限修复与语义相关性核对</span></a></li><li><a class="course-link" href="lesson-17.html"><span class="num">17</span><span>补充语义检索与评价证据合并</span></a></li><li><a class="course-link" href="lesson-18.html"><span class="num">18</span><span>根据证据生成流式回答</span></a></li><li><a class="course-link missing" href="index.html#lesson-19"><span class="num">19</span><span>受控动作与人工确认全闭环<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-20"><span class="num">20</span><span>运行追踪、确认恢复与观测看板<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-21"><span class="num">21</span><span>用 MCP 解耦查询工具（Server + Client）<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-22"><span class="num">22</span><span>多模态扩展：买家晒图接入语义检索<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-23"><span class="num">23</span><span>首页巡检、边界收尾与 Agent 自动化评测<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-24"><span class="num">24</span><span>加餐 01｜MySQL 持久化检查点与动作幂等键<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-25"><span class="num">25</span><span>加餐 02｜BM25 + 向量 + Rerank 混合检索与 Token 成本监控<span class="missing-mark">未下载</span></span></a></li></ol><div class="sidebar-footer"><a href="index.html">总览与完整性说明</a><br>15 / 25 节已保存 · 仅供本地阅读</div></aside><main class="page"><div class="eyebrow">LESSON 02 / 25</div><h1>02. 环境配置和项目脚手架导入运行</h1><div class="page-meta"><span>16 个代码块 · 4 幅 SVG 图解</span><a href="https://ai.codenice.cn/learn/ecom-analysis-agent/37658df424e442078a14b025fea7a541?pane=note" rel="noreferrer noopener">原课程页面 ↗</a></div><div class="notice">本节正文已保存；2 张图片未缓存，已在原位置标注。</div><div class="prose-body"><div class="prose-body"><p>上一节介绍了电商数据分析项目的业务目标、技术栈和学习路线。本节把项目的「地基」跑起来：</p>
+<ol>
+<li>准备开发环境</li>
+<li>把脚手架的前端、后端、数据库跑通，能用演示账号登录</li>
+<li>看懂脚手架的整体结构：一次请求从浏览器到数据库是怎么走的，登录和权限是怎么实现的</li>
+</ol>
+<p>脚手架已经包含<strong>登录、注册、用户管理、个人资料、修改密码和菜单</strong>这些通用功能。后续课程里的商品、订单、评价和数据分析对话，都是在这个地基上一块块加上去的。</p>
+<p>技术栈：Vue 3 + Element Plus + Axios · FastAPI + SQLAlchemy + JWT · MySQL。</p>
+<p>相关带敲教程在 <a href="https://www.bilibili.com/video/BV13hbP6zEUd" target="_blank" rel="noreferrer noopener" class="external-link">https://www.bilibili.com/video/BV13hbP6zEUd</a> 第 01-14 集</p>
+<h2 id="section-01">1. 学习准备</h2>
+<h3 id="section-02">1.1 环境要求</h3>
+<ul>
+<li>Node.js 24.12+：<a href="https://nodejs.org/zh-cn/download" target="_blank" rel="noreferrer noopener" class="external-link">https://nodejs.org/zh-cn/download</a></li>
+<li>Python 3.12+：<a href="https://www.python.org/downloads/" target="_blank" rel="noreferrer noopener" class="external-link">https://www.python.org/downloads/</a></li>
+<li>MySQL 8.4+：<a href="https://dev.mysql.com/downloads/mysql/" target="_blank" rel="noreferrer noopener" class="external-link">https://dev.mysql.com/downloads/mysql/</a></li>
+<li>数据库可视化 Navicat 18 Lite：<a href="https://www.navicat.com.cn/download/navicat-premium-lite" target="_blank" rel="noreferrer noopener" class="external-link">https://www.navicat.com.cn/download/navicat-premium-lite</a></li>
+</ul>
+<p>NodeJS 版本检测：</p>
+<p><img src="assets/image-5497fcf2d08fdad0.png" alt="第02节图片 1" loading="lazy"></p>
+<p>Python 版本检测：</p>
+<p><img src="assets/image-a7a384c689b4a0dc.png" alt="第02节图片 2" loading="lazy"></p>
+<p>MySQL 服务：</p>
+<p><img src="assets/image-986487adbed71f00.png" alt="第02节图片 3" loading="lazy"></p>
+<h3 id="section-03">1.2 编辑器</h3>
+<p>推荐下载 VSCode：<a href="https://code.visualstudio.com/" target="_blank" rel="noreferrer noopener" class="external-link">https://code.visualstudio.com/</a></p>
+<p>安装插件：</p>
+<ul>
+<li><strong>Vue (Official)</strong>：Vue 语法高亮</li>
+<li><strong>Prettier - Code formatter</strong>：Vue 代码格式化</li>
+<li><strong>Python</strong>：Python 语法支持、高亮</li>
+<li><strong>Black Formatter</strong>：Python 代码格式化</li>
+<li><strong>Pylance</strong>：python 语法自动补全、自动导入</li>
+<li><strong>Material Icon Theme</strong>：代码目录主题色</li>
+</ul>
+<p>User Settings 设置</p>
+<p>Vue:</p>
+<div class="codeblock" data-language="输出"><div class="codebar"><span>输出</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>{
+  "editor.formatOnSave": true,
+  "editor.formatOnPaste": true,
+  "[vue]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[json]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+}</code></pre></div>
+<p>Python:</p>
+<div class="codeblock" data-language="输出"><div class="codebar"><span>输出</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>{
+  "python.analysis.typeCheckingMode": "off",
+  "python.analysis.autoImportCompletions": true,
+  "python.languageServer": "Pylance",
+  "python.analysis.extraPaths": ["./backend"],
+  "editor.quickSuggestions": {
+    "other": true,
+    "comments": false,
+    "strings": false
+  },
+  "[python]": {
+    "editor.codeActionsOnSave": {
+      "source.organizeImports": "explicit",
+      "source.fixAll": "explicit"
+    },
+    "editor.defaultFormatter": "ms-python.black-formatter"
+  },
+}</code></pre></div>
+<h2 id="section-04">2. 脚手架目录结构</h2>
+<p>下载脚手架：<a href="https://ai.codenice.cn/courses/ecom-analysis-agent" target="_blank" rel="noreferrer noopener" class="external-link">https://ai.codenice.cn/courses/ecom-analysis-agent</a></p>
+<div class="codeblock" data-language="输出"><div class="codebar"><span>输出</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>ecom-analysis-agent/
+├── sql/
+│   └── backend.sql          # 用户表结构 + 演示账号
+├── backend/                 # FastAPI
+│   ├── app/
+│   │   ├── api/             # 路由
+│   │   ├── services/        # 业务逻辑
+│   │   ├── models/          # ORM
+│   │   ├── schemas/         # 请求/响应模型
+│   │   ├── common/          # 统一返回、异常
+│   │   ├── dependencies/    # JWT 依赖
+│   │   └── utils/
+│   ├── uploads/             # 上传文件目录
+│   ├── requirements.txt
+│   ├── .env.example
+│   └── .env                 # 本地配置（勿提交真实密钥）
+├── frontend/                # Vue3
+│   ├── src/
+│   │   ├── api/
+│   │   ├── views/
+│   │   ├── layouts/
+│   │   └── utils/
+│   └── .env.development
+└── README.md</code></pre></div>
+<h2 id="section-05">3. 运行脚手架</h2>
+<p>运行顺序：<strong>数据库 → 后端 → 前端</strong>。</p>
+<div class="diagram"><figure class="diagram"><img src="assets/diagram-02-01.svg" alt="第02节图解 1" class="diagram-image"></figure></div>
+<p>先解压脚手架放到 D:\Course\ 目录 改名 <strong>ecom-analysis-agent</strong></p>
+<h3 id="section-06">3.1 创建数据库</h3>
+<p>用 Navicat 或命令行连接 MySQL，先创建数据库：<strong>ecom-analysis-agent</strong></p>
+<p><aside class="missing-image" role="note"><strong>图片缺失（未缓存）</strong><p>3.1 创建数据库：原图没有文字说明，未缓存。</p><small>已保留原图片说明；当前离线副本不包含这张图片。</small></aside></p>
+<p>然后在这个库里执行 <code>sql/backend.sql</code>，导入 sql。</p>
+<h3 id="section-07">3.2 启动后端</h3>
+<p><strong>第一步：进入后端目录，创建虚拟环境</strong></p>
+<div class="codeblock" data-language="输出"><div class="codebar"><span>输出</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>cd backend
+python -m venv .venv</code></pre></div>
+<p>虚拟环境相当于给这个项目单独准备一套 Python 依赖，不会和电脑上其他项目互相影响。</p>
+<p><strong>第二步：激活虚拟环境</strong></p>
+<div class="codeblock" data-language="输出"><div class="codebar"><span>输出</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code># Windows（PowerShell）
+.\.venv\Scripts\Activate.ps1</code></pre></div>
+<p>激活成功后，终端提示符前面会出现 <code>(.venv)</code>。</p>
+<p><aside class="missing-image" role="note"><strong>图片缺失（未缓存）</strong><p>3.2 启动后端：原图没有文字说明，未缓存。</p><small>已保留原图片说明；当前离线副本不包含这张图片。</small></aside></p>
+<p><strong>第三步：安装依赖</strong></p>
+<p>先配置国内镜像加速下载：在 <code>%AppData%</code> 目录下新建 <code>pip</code> 目录，在其中创建 <code>pip.ini</code> 文件，设置阿里云镜像。</p>
+<div class="codeblock" data-language="输出"><div class="codebar"><span>输出</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>[global]
+index-url=https://mirrors.aliyun.com/pypi/simple</code></pre></div>
+<p>然后回到项目的 backend 目录下，执行安装指令：</p>
+<div class="codeblock" data-language="bash"><div class="codebar"><span>bash</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>pip install -r requirements.txt</code></pre></div>
+<p><strong>第四步：配置环境变量</strong></p>
+<p>把 <code>.env.example</code> 复制一份，重命名为 <code>.env</code>，修改数据库连接和 JWT 密钥：</p>
+<div class="codeblock" data-language="输出"><div class="codebar"><span>输出</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>DATABASE_URL=mysql+pymysql://root:你的数据库密码@127.0.0.1:3306/ecom-analysis-agent
+JWT_SECRET_KEY=改成一串足够长的随机字符串
+JWT_EXPIRE_HOURS=24
+JWT_ALGORITHM=HS256</code></pre></div>
+<p><code>DATABASE_URL</code> 的格式是：<code>mysql+pymysql://用户名:密码@地址:端口/数据库名</code>。</p>
+<p>密钥生成器：<a href="https://jwtsecretkeygenerator.com/zh/" target="_blank" rel="noreferrer noopener" class="external-link">https://jwtsecretkeygenerator.com/zh/</a></p>
+<p><strong>第五步：启动后端</strong></p>
+<div class="codeblock" data-language="bash"><div class="codebar"><span>bash</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>uvicorn app.main:app --reload --port 8000</code></pre></div>
+<ul>
+<li><code>app.main:app</code> 表示运行 <code>app/main.py</code> 文件里名为 <code>app</code> 的 FastAPI 对象</li>
+<li><code>--reload</code> 表示修改代码后自动重启，开发时很方便</li>
+</ul>
+<p><strong>第六步：验证</strong></p>
+<ul>
+<li>浏览器打开 <code>http://127.0.0.1:8000</code>，看到 <code>{"message":"FastAPI工程正在运行中"}</code> 说明启动成功</li>
+<li>打开 <code>http://127.0.0.1:8000/docs</code>，可以看到 FastAPI 自动生成的接口文档，能直接在页面上调试接口</li>
+</ul>
+<h3 id="section-08">3.3 启动前端</h3>
+<p><strong>新开一个终端</strong>（后端那个终端不要关），执行：</p>
+<div class="codeblock" data-language="输出"><div class="codebar"><span>输出</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>cd frontend
+npm install
+npm run dev</code></pre></div>
+<p><code>npm install</code> 下载慢的话可以切换国内镜像：</p>
+<div class="codeblock" data-language="bash"><div class="codebar"><span>bash</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>npm config set registry https://registry.npmmirror.com</code></pre></div>
+<p>启动成功后，浏览器打开 <code>http://localhost:5173</code>。</p>
+<h3 id="section-09">3.4 登录验证</h3>
+<div class="table-scroll" role="region" aria-label="正文表格" tabindex="-1"><table>
+<thead>
+<tr>
+<th><strong>角色</strong></th>
+<th><strong>账号</strong></th>
+<th><strong>密码</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>管理员</td>
+<td>admin</td>
+<td>admin</td>
+</tr>
+<tr>
+<td>学生</td>
+<td>aaa</td>
+<td>123</td>
+</tr>
+<tr>
+<td>学生</td>
+<td>bbb</td>
+<td>123</td>
+</tr>
+</tbody>
+</table></div>
+<p>分别用管理员和学生账号登录，观察左侧菜单：<strong>管理员能看到「用户管理」，学生看不到。</strong> 这个区别后面会专门讲。</p>
+<h3 id="section-10">3.5 常见问题</h3>
+<div class="table-scroll" role="region" aria-label="正文表格" tabindex="-1"><table>
+<thead>
+<tr>
+<th><strong>现象</strong></th>
+<th><strong>原因与解决</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>后端启动报错，提示连不上数据库</td>
+<td>检查 MySQL 是否启动；检查 <code>.env</code> 中的密码和数据库名是否正确；确认数据库已经创建</td>
+</tr>
+<tr>
+<td>PowerShell 激活虚拟环境时报错「禁止运行脚本」</td>
+<td>以管理员身份打开 PowerShell，执行 <code>Set-ExecutionPolicy RemoteSigned</code>，或改用 CMD 激活</td>
+</tr>
+<tr>
+<td>提示 <code>8000</code>或 <code>5173</code> 端口被占用</td>
+<td>关闭占用端口的程序，或换一个端口启动</td>
+</tr>
+<tr>
+<td><code>npm install</code> 报错，提示 Node 版本不符合</td>
+<td>使用 Node.js 22.18+（22.x）或 24.12+</td>
+</tr>
+<tr>
+<td>页面提示「网络异常，请检查后端服务」</td>
+<td>后端没有启动，或者启动失败，回到后端终端查看报错</td>
+</tr>
+<tr>
+<td>登录后头像不显示</td>
+<td>演示账号的头像图片不在你的电脑上，到「个人资料」里重新上传即可</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-11">4. 一次请求是怎么走的</h2>
+<p>项目跑起来之后，先建立整体印象：用户在页面上点「登录」，到底发生了什么？</p>
+<div class="diagram"><figure class="diagram"><img src="assets/diagram-02-02.svg" alt="第02节图解 2" class="diagram-image"></figure></div>
+<p>前端运行在 5173 端口，后端运行在 8000 端口。<code>utils/request.js</code> 读取 <code>VITE_API_BASE_URL</code>，默认直接请求 <code>http://127.0.0.1:8000</code>，由后端 CORS 允许前端来源。发往 Vite 开发服务器的 <code>/api</code>、<code>/uploads</code> 相对路径请求，则由 <code>vite.config.js</code> 中的代理转发：</p>
+<div class="codeblock" data-language="输出"><div class="codebar"><span>输出</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>server: {
+  proxy: {
+    '/api': { target: 'http://127.0.0.1:8000', changeOrigin: true },
+    '/uploads': { target: 'http://127.0.0.1:8000', changeOrigin: true }
+  }
+}</code></pre></div>
+<h2 id="section-12">5. 后端讲解</h2>
+<h3 id="section-13">5.1 分层结构</h3>
+<p>后端按职责分层，每一层只做自己的事：</p>
+<div class="table-scroll" role="region" aria-label="正文表格" tabindex="-1"><table>
+<thead>
+<tr>
+<th><strong>层</strong></th>
+<th><strong>目录</strong></th>
+<th><strong>职责</strong></th>
+<th><strong>以登录为例</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>接口层</td>
+<td><code>api/</code></td>
+<td>定义路由，接收请求，返回结果</td>
+<td><code>auth.py</code> 里的 <code>login</code> 接口</td>
+</tr>
+<tr>
+<td>数据校验</td>
+<td><code>schemas/</code></td>
+<td>定义请求参数和返回数据的格式</td>
+<td><code>LoginRequest</code> 要求必须有 username 和 password</td>
+</tr>
+<tr>
+<td>业务层</td>
+<td><code>services/</code></td>
+<td>实现业务逻辑</td>
+<td><code>auth_service.login</code> 校验账号密码、生成 token</td>
+</tr>
+<tr>
+<td>模型层</td>
+<td><code>models/</code></td>
+<td>对应数据库表</td>
+<td><code>User</code> 对应 <code>users</code> 表</td>
+</tr>
+</tbody>
+</table></div>
+<p>这样分层的好处是：接口层很薄，业务逻辑集中在 services。后续课程开发 MCP 工具时，工具直接调用 services 里的函数，业务代码不用重写。</p>
+<h3 id="section-14">5.2 配置读取：config.py</h3>
+<p>使用 <code>pydantic-settings</code> 从 <code>.env</code> 文件读取配置，并自动做类型转换：</p>
+<div class="codeblock" data-language="输出"><div class="codebar"><span>输出</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>class Settings(BaseSettings):
+    DATABASE_URL: str
+    JWT_SECRET_KEY: str
+    JWT_EXPIRE_HOURS: int = 24
+    JWT_ALGORITHM: str = "HS256"</code></pre></div>
+<p>没有默认值的配置项（如 <code>DATABASE_URL</code>）是必填的，<code>.env</code> 里缺少时程序启动就会报错，能尽早发现配置问题。</p>
+<h3 id="section-15">5.3 数据库：database.py</h3>
+<ul>
+<li><code>engine</code> 负责数据库连接，<code>SessionLocal</code> 用来创建会话</li>
+<li><code>get_db</code> 在每次请求时创建会话，请求结束后自动关闭</li>
+<li><code>Base</code> 是所有模型的父类，统一带上 <code>id</code>、<code>create_time</code>、<code>update_time</code> 三个字段，模型里不用重复定义<code>main.py</code> 启动时执行了这一行：</li>
+</ul>
+<p>Base.metadata.create_all(bind=engine)</p>
+<p>它会根据模型自动创建<strong>还不存在的表</strong>。后续课程新增商品、订单、评价等模型时，重启后端就能自动建表。</p>
+<p><code>create_all</code> 只负责建新表，不会修改已存在的表结构。</p>
+<h3 id="section-16">5.4 统一返回格式</h3>
+<p>所有接口都返回同样的结构，前端处理起来很统一：</p>
+<div class="codeblock" data-language="输出"><div class="codebar"><span>输出</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>{
+  "code": 200,
+  "message": "登录成功",
+  "data": { }
+}</code></pre></div>
+<p>代码里用 <code>Response.success(...)</code> 和 <code>Response.error(...)</code> 生成。分页查询的 <code>data</code> 里是 <code>list</code> 和 <code>total</code>。</p>
+<h3 id="section-17">5.5 统一异常处理</h3>
+<p><code>main.py</code> 注册了四个异常处理器，把各种异常都转换成上面的统一格式：</p>
+<div class="table-scroll" role="region" aria-label="正文表格" tabindex="-1"><table>
+<thead>
+<tr>
+<th><strong>异常</strong></th>
+<th><strong>场景</strong></th>
+<th><strong>返回</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BusinessException</code></td>
+<td>业务规则不满足，如「账号或密码错误」</td>
+<td>HTTP 200，<code>code</code> 为业务错误码</td>
+</tr>
+<tr>
+<td><code>HTTPException</code></td>
+<td>如未登录返回 401</td>
+<td>对应的 HTTP 状态码</td>
+</tr>
+<tr>
+<td><code>RequestValidationError</code></td>
+<td>请求参数格式不对</td>
+<td>422，「请求参数校验错误」</td>
+</tr>
+<tr>
+<td><code>Exception</code></td>
+<td>其他未预料的错误</td>
+<td>500，「服务器内部错误」</td>
+</tr>
+</tbody>
+</table></div>
+<p>业务代码里遇到不符合规则的情况，直接 <code>raise BusinessException("提示信息")</code> 即可，不需要到处写返回逻辑。</p>
+<p>兜底的 <code>Exception</code> 处理器必须最后注册。</p>
+<h3 id="section-18">5.6 登录与 JWT</h3>
+<div class="diagram"><figure class="diagram"><img src="assets/diagram-02-03.svg" alt="第02节图解 3" class="diagram-image"></figure></div>
+<p>几个关键点：</p>
+<ul>
+<li><strong>密码加密</strong>：数据库里存的是 bcrypt 加密后的字符串，不是明文。登录时用 <code>verify_password</code> 比对</li>
+<li><strong>生成 token</strong>：<code>create_access_token</code> 把 <code>user_id</code> 和过期时间写进 JWT，用 <code>.env</code> 里的密钥签名</li>
+<li><strong>注册的用户默认是普通用户</strong>：<code>role</code> 固定为 user，管理员只能在后台创建</li>
+</ul>
+<p>注册、新增用户和修改新密码时，页面要求 6–64 位，并限制 UTF-8 编码后最多 72 字节；后端也会拒绝超限密码，避免 bcrypt 因字节数超限而报错。</p>
+<h3 id="section-19">5.7 获取当前用户与权限校验</h3>
+<p>需要登录的接口，通过依赖注入获取当前用户：</p>
+<div class="codeblock" data-language="输出"><div class="codebar"><span>输出</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>@router.get("/me")
+def get_user_info(current_user: User = Depends(get_current_user)):
+    ...</code></pre></div>
+<p><code>get_current_user</code> 做了三件事：</p>
+<ol>
+<li>从请求头取出 token 并解析，失败返回 401</li>
+<li>从 token 里拿到 <code>user_id</code></li>
+<li>查数据库确认用户存在且未被禁用只允许管理员访问的接口，换成 <code>get_current_admin</code>，它在 <code>get_current_user</code> 的基础上再判断 <code>role</code> 是否为 <code>admin</code>，不是则返回 403。</li>
+</ol>
+<p><strong>这个机制在后续课程里非常重要。</strong> 第一节讲过「用户身份由系统传递，不由模型填写」，MCP 工具获取当前用户的思路和这里完全一样：从 token 里解析出用户，而不是相信请求参数里传来的用户 ID。</p>
+<h3 id="section-20">5.8 文件上传</h3>
+<p><code>POST /api/files/upload</code> 用于上传头像等文件：</p>
+<ul>
+<li>校验文件后缀和大小（默认上限 100MB）</li>
+<li>用「时间戳 + 随机串」重新命名，避免重名覆盖</li>
+<li>保存到 <code>backend/uploads/</code> 目录，返回访问地址 <code>/uploads/文件名``main.py</code> 把 <code>uploads</code> 目录挂载成了静态资源，所以通过 <code>http://127.0.0.1:8000/uploads/文件名</code> 就能直接访问。</li>
+</ul>
+<h3 id="section-21">5.9 跨域配置</h3>
+<p><code>main.py</code> 里配置了 CORS，只允许 <code>localhost:5173</code> 和 <code>127.0.0.1:5173</code> 访问。默认 Axios 配置直接请求后端地址，需要由 CORS 允许前端页面的来源。</p>
+<p>不要为了省事把允许的来源写成 <code>["*"]</code>。</p>
+<h2 id="section-22">6. 前端讲解</h2>
+<h3 id="section-23">6.1 入口：main.js</h3>
+<p>注册路由、Element Plus 组件库（设置为中文）和全部图标组件，并引入全局样式。</p>
+<h3 id="section-24">6.2 路由与路由守卫：router/index.js</h3>
+<ul>
+<li><code>/login</code>、<code>/register</code> 是独立页面</li>
+<li>登录后的页面都放在 <code>/manager</code> 下，共用 <code>Layout.vue</code> 的布局</li>
+<li>路由守卫：除登录和注册页外，没有 token 就跳转到登录页</li>
+</ul>
+<div class="codeblock" data-language="输出"><div class="codebar"><span>输出</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>router.beforeEach((to) =&gt; {
+  const token = getToken()
+  if (to.path === '/login' || to.path === '/register') return true
+  return token ? true : '/login'
+})</code></pre></div>
+<h3 id="section-25">6.3 请求封装：utils/request.js</h3>
+<p>基于 axios 封装，所有接口请求都经过这里：</p>
+<div class="diagram"><figure class="diagram"><img src="assets/diagram-02-04.svg" alt="第02节图解 4" class="diagram-image"></figure></div>
+<ul>
+<li><strong>请求拦截器</strong>：本地有 token 就自动加上 <code>Authorization: Bearer token</code> 请求头，页面里不用每次手动写</li>
+<li><strong>响应拦截器</strong>：<code>code</code> 不是 200 时统一弹出错误提示；遇到 401 自动退出登录并跳转；后端没启动时提示「网络异常，请检查后端服务」</li>
+</ul>
+<h3 id="section-26">6.4 登录状态存储：utils/auth.js 与 utils/user.js</h3>
+<ul>
+<li><code>auth.js</code>：负责把 token 和用户信息存到 <code>localStorage</code>，以及读取和清除</li>
+<li><code>user.js</code>：提供 <code>useUser()</code>，用响应式变量保存当前用户信息。修改个人资料后调用 <code>updateUser</code>，顶栏的名字和头像会立刻更新</li>
+</ul>
+<h3 id="section-27">6.5 布局与菜单：layouts/Layout.vue</h3>
+<p>左侧菜单根据用户角色显示不同的菜单项：</p>
+<p>&lt;el-menu-item index="/manager/user" v-if="userInfo?.role === 'admin'"&gt;</p>
+<p><strong>前端隐藏菜单不等于权限控制。</strong> 学生看不到「用户管理」菜单，但如果直接调用用户管理接口，真正拦住他的是后端的 <code>get_current_admin</code>。前端负责体验，后端负责安全，这一点后续开发 AI 功能时同样适用。</p>
+<h2 id="section-28">7. 小结</h2>
+<ol>
+<li>运行顺序：数据库 → 后端 → 前端，三者都跑起来才能正常登录</li>
+<li>后端分为接口层、数据校验、业务层、模型层，配合统一返回格式和统一异常处理</li>
+<li>登录后得到 JWT，之后每次请求都带上它；后端通过 <code>get_current_user</code> 从 token 中解析当前用户，通过 <code>get_current_admin</code> 校验管理员</li>
+<li>前端通过路由守卫拦截未登录访问，通过请求封装统一处理 token 和错误</li>
+<li><strong>前端隐藏菜单负责体验，后端校验权限负责安全</strong></li>
+</ol>
+<h2 id="section-29">8. 本节代码下载</h2>
+<p>本节结束代码：<a href="https://github.com/codenice-ai-org/ecom-analysis-agent/releases/tag/lesson-02-end" target="_blank" rel="noreferrer noopener" title="GitHub 私有仓库，需登录已获授权的账号并接受邀请" class="external-link">lesson-02-end（Release）<span>私有仓库</span></a>。在 Release 页面的 <strong>Assets → Source code (zip)</strong> 下载完整项目。</p>
+</div></div><div class="page-end"><a href="lesson-01.html">← 上一节</a><a href="lesson-03.html">下一节 →</a></div><p class="footer-note">本地整理于 2026-12-09。按已有网页缓存保留正文，不包含课程视频和完整项目仓库。</p></main><nav class="toc" aria-label="本页大纲"><div class="toc-title">本页大纲</div><a class="level-2" href="#section-01">1. 学习准备</a><a class="level-3" href="#section-02">1.1 环境要求</a><a class="level-3" href="#section-03">1.2 编辑器</a><a class="level-2" href="#section-04">2. 脚手架目录结构</a><a class="level-2" href="#section-05">3. 运行脚手架</a><a class="level-3" href="#section-06">3.1 创建数据库</a><a class="level-3" href="#section-07">3.2 启动后端</a><a class="level-3" href="#section-08">3.3 启动前端</a><a class="level-3" href="#section-09">3.4 登录验证</a><a class="level-3" href="#section-10">3.5 常见问题</a><a class="level-2" href="#section-11">4. 一次请求是怎么走的</a><a class="level-2" href="#section-12">5. 后端讲解</a><a class="level-3" href="#section-13">5.1 分层结构</a><a class="level-3" href="#section-14">5.2 配置读取：config.py</a><a class="level-3" href="#section-15">5.3 数据库：database.py</a><a class="level-3" href="#section-16">5.4 统一返回格式</a><a class="level-3" href="#section-17">5.5 统一异常处理</a><a class="level-3" href="#section-18">5.6 登录与 JWT</a><a class="level-3" href="#section-19">5.7 获取当前用户与权限校验</a><a class="level-3" href="#section-20">5.8 文件上传</a><a class="level-3" href="#section-21">5.9 跨域配置</a><a class="level-2" href="#section-22">6. 前端讲解</a><a class="level-3" href="#section-23">6.1 入口：main.js</a><a class="level-3" href="#section-24">6.2 路由与路由守卫：router/index.js</a><a class="level-3" href="#section-25">6.3 请求封装：utils/request.js</a><a class="level-3" href="#section-26">6.4 登录状态存储：utils/auth.js 与 utils/user.js</a><a class="level-3" href="#section-27">6.5 布局与菜单：layouts/Layout.vue</a><a class="level-2" href="#section-28">7. 小结</a><a class="level-2" href="#section-29">8. 本节代码下载</a></nav></div></body></html>

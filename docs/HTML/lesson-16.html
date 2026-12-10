@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: file:; style-src 'self'; script-src 'self'; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'"><title>16. SQL 有限修复与语义相关性核对 · 青戈离线笔记</title><link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head><body><header><button class="tool menu-toggle" aria-label="展开课程目录" type="button">目录</button><a class="brand" href="index.html">青戈<span> / </span>学习笔记</a><span class="badge">OFFLINE EDITION</span><div class="header-tools"><a class="tool markdown-button" href="../Markdown/lesson-16.md">Markdown</a><button id="theme-toggle" class="tool" type="button" aria-label="切换深浅主题">◐ 主题</button></div></header><div class="layout"><aside class="sidebar" aria-label="课程大纲"><p class="side-eyebrow">COURSE NOTEBOOK</p><p class="side-heading">电商数据分析 Agent</p><div class="side-meta">FastAPI + LangGraph · 离线笔记</div><label class="sr-only" for="course-search" >筛选课程</label><input id="course-search" class="search" type="search" placeholder="筛选章节…" aria-label="筛选课程章节"><ol class="course-list"><li><a class="course-link" href="lesson-01.html"><span class="num">01</span><span>项目介绍与成品演示</span></a></li><li><a class="course-link" href="lesson-02.html"><span class="num">02</span><span>环境配置和项目脚手架导入运行</span></a></li><li><a class="course-link" href="lesson-03.html"><span class="num">03</span><span>开发商品、订单、评价业务模块展示</span></a></li><li><a class="course-link missing" href="index.html#lesson-04"><span class="num">04</span><span>SSE对话骨架与固定回复<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-05"><span class="num">05</span><span>接入大模型实现自然语言转SQL<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-06"><span class="num">06</span><span>SQL校验与执行查询<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link" href="lesson-07.html"><span class="num">07</span><span>接入向量模型与建立索引</span></a></li><li><a class="course-link" href="lesson-08.html"><span class="num">08</span><span>手写相似度算法与语义检索</span></a></li><li><a class="course-link" href="lesson-09.html"><span class="num">09</span><span>数据库回查与语义检索展示</span></a></li><li><a class="course-link" href="lesson-10.html"><span class="num">10</span><span>查询路由与自动选择检索方式</span></a></li><li><a class="course-link" href="lesson-11.html"><span class="num">11</span><span>多轮对话：补全指代与省略</span></a></li><li><a class="course-link" href="lesson-12.html"><span class="num">12</span><span>查询范围澄清与日期边界</span></a></li><li><a class="course-link" href="lesson-13.html"><span class="num">13</span><span>用LangGraph组织查询状态与分支</span></a></li><li><a class="course-link" href="lesson-14.html"><span class="num">14</span><span>将图执行接入SSE对话</span></a></li><li><a class="course-link" href="lesson-15.html"><span class="num">15</span><span>从手写向量检索迁移到 Chroma</span></a></li><li><a class="course-link active" href="lesson-16.html" aria-current="page"><span class="num">16</span><span>SQL 有限修复与语义相关性核对</span></a></li><li><a class="course-link" href="lesson-17.html"><span class="num">17</span><span>补充语义检索与评价证据合并</span></a></li><li><a class="course-link" href="lesson-18.html"><span class="num">18</span><span>根据证据生成流式回答</span></a></li><li><a class="course-link missing" href="index.html#lesson-19"><span class="num">19</span><span>受控动作与人工确认全闭环<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-20"><span class="num">20</span><span>运行追踪、确认恢复与观测看板<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-21"><span class="num">21</span><span>用 MCP 解耦查询工具（Server + Client）<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-22"><span class="num">22</span><span>多模态扩展：买家晒图接入语义检索<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-23"><span class="num">23</span><span>首页巡检、边界收尾与 Agent 自动化评测<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-24"><span class="num">24</span><span>加餐 01｜MySQL 持久化检查点与动作幂等键<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-25"><span class="num">25</span><span>加餐 02｜BM25 + 向量 + Rerank 混合检索与 Token 成本监控<span class="missing-mark">未下载</span></span></a></li></ol><div class="sidebar-footer"><a href="index.html">总览与完整性说明</a><br>15 / 25 节已保存 · 仅供本地阅读</div></aside><main class="page"><div class="eyebrow">LESSON 16 / 25</div><h1>16. SQL 有限修复与语义相关性核对</h1><div class="page-meta"><span>12 个代码块 · 0 幅 SVG 图解</span><a href="https://ai.codenice.cn/learn/ecom-analysis-agent/9563268debf24921970cd42717afbe96?pane=note" rel="noreferrer noopener">原课程页面 ↗</a></div><div class="prose-body"><div class="prose-body"><p>上一节把语义检索迁到了本地 Chroma，实现了按商品范围检索并回查 MySQL 原文。现在 SQL 和语义两条查询路径都已跑通，但在真实提问中各有一处容易翻车：</p>
+<ol>
+<li><strong>SQL 写错列名直接报错</strong>：比如评价表的评分列叫 <code>rating</code>，模型偶尔会写成 <code>score</code>，MySQL 报未知列，整轮查询直接失败。</li>
+<li><strong>语义检索搜歪了也会直接展示</strong>：向量检索按相似度取 Top K，不保证每条候选都符合问题主题。例如搜「支持降噪的蓝牙耳机」时，只写静音按键的鼠标也会混进结果；搜「鞋子尺码偏大」时，说短裤尺码偏小的评价同样会进入候选。</li>
+</ol>
+<p><strong>本节给这两条查询路径各自加一道质量把关：SQL 报未知列时让模型自动修一次；语义检索召回候选后，先由模型核对主题相关性，再把真正相关的结果展示到页面。</strong></p>
+<p>沿用上一节的数据库、Chroma 集合、前端页面和 <code>chat_service.py</code>，本节不修改状态结构与图连线，也不修改前端文件。</p>
+<hr>
+<h2 id="section-01">1. SQL 写错列名时，让模型自动修一次</h2>
+<p>整体流程分 3 步：</p>
+<div class="codeblock" data-language="输出"><div class="codebar"><span>输出</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>执行 SQL 报错 ─▶ 是「列名不存在」(错误码 1054)？ ─▶ 是：把错 SQL 退给模型修一次，再执行
+                                              └─▶ 否：直接报错结束（不重试）</code></pre></div>
+<p>两次执行都走原来的 <code>execute_select()</code>，所以 SQL 白名单校验、行数上限、超时和只读连接全部自动生效。</p>
+<h3 id="section-02">1.1 在 <code>nl2sql_service.py</code> 里单独挑出「未知列」错误</h3>
+<p>平时 <code>execute_select()</code> 遇到任何数据库报错都统一抛出 <code>ValueError("SQL 执行失败，请重试")</code>，外层分不清到底是网络断了、权限不够，还是仅仅写错了列名。</p>
+<p>MySQL 遇到「列名不存在」时，固定返回错误码 <strong>1054</strong>（PyMySQL 里的常量 <code>ER.BAD_FIELD_ERROR</code>）。专门定义一个 <code>UnknownColumnError</code> 异常，遇到 1054 就抛它，让外层能精准接住。</p>
+<p>在 <code>backend/app/services/nl2sql_service.py</code> 的第三方依赖导入区添加：</p>
+<div class="codeblock" data-language="python"><div class="codebar"><span>python</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code># 「新增」识别 MySQL 驱动返回的未知列错误码
+from pymysql.constants import ER
+from sqlalchemy.exc import DBAPIError</code></pre></div>
+<p>在 <code>execute_select()</code> 上方新增异常类：</p>
+<div class="codeblock" data-language="python"><div class="codebar"><span>python</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code># 「新增」专门标记未知列错误，供查询节点单独捕获
+class UnknownColumnError(ValueError):
+    """MySQL 报未知列（错误码 1054）时抛出，供查询节点触发一次修复。"""</code></pre></div>
+<p>替换 <code>execute_select()</code> 中从外层 <code>try:</code> 到 <code>except Exception as exc:</code> 的整个异常处理块（下方的 <code>truncated</code> 和 <code>return</code> 保留）：</p>
+<div class="codeblock" data-language="python"><div class="codebar"><span>python</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>    try:
+        result = db.execute(text(safe_sql))
+        try:
+            rows = [dict(row) for row in result.mappings().fetchmany(effective_limit)]
+        finally:
+            result.close()
+    # 「新增」识别 MySQL 1054 未知列错误，其余数据库错误仍按失败处理。
+    except DBAPIError as exc:
+        # SQLAlchemy 把底层 PyMySQL 异常放在 exc.orig，错误码在 args[0]；
+        # getattr 在 exc.orig 为 None 时返回空元组，避免二次报错。
+        error_args = getattr(exc.orig, "args", ())
+        if error_args and error_args[0] == ER.BAD_FIELD_ERROR:
+            # from exc 保留原始异常链，排查日志时能看到底层数据库报错。
+            raise UnknownColumnError("SQL 引用了不存在的列") from exc
+        raise ValueError("SQL 执行失败，请重试") from exc
+    except Exception as exc:
+        raise ValueError("SQL 执行失败，请重试") from exc</code></pre></div>
+<h3 id="section-03">1.2 让 <code>generate_sql()</code> 支持传入出错的 SQL</h3>
+<p>不用再写一个新函数，直接给 <code>generate_sql()</code> 加一个可选参数 <code>failed_sql</code>：</p>
+<ul>
+<li>第一次调用：<code>generate_sql(question)</code>，正常生成 SQL。</li>
+<li>修复时调用：<code>generate_sql(question, failed_sql=sql)</code>，在提示词里补一句「上一条写错了列名，请修正」，把原问题和错 SQL 一起发给模型。</li>
+</ul>
+<p>在 <code>backend/app/services/nl2sql_service.py</code> 中替换整个 <code>generate_sql()</code>：</p>
+<div class="codeblock" data-language="python"><div class="codebar"><span>python</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>def generate_sql(question: str, failed_sql: str | None = None) -&gt; str:  # 「新增」failed_sql
+    """生成 SQL；传入出错的 SQL 时，让模型按原问题修正列名。"""
+    prompt = f"{SYSTEM_PROMPT}\n当前日期：{date.today()}。"
+    request = question
+    # 「新增」修复模式：附上出错的 SQL，要求模型只修正列名。
+    if failed_sql:
+        prompt += (
+            "\n上一条 SQL 引用了不存在的列。只修正查询所需的列引用，"
+            "保留原问题的筛选条件和统计口径。"
+        )
+        request = f"原问题：{question}\n待修复的 SQL：\n{failed_sql}"
+
+    sql = llm_service.complete_text(prompt, request)
+    if sql == "UNSUPPORTED":
+        raise ValueError("现有的业务表无法支持该查询，请修正查询对象和条件")
+    return sql</code></pre></div>
+<h3 id="section-04">1.3 在 SQL 节点里捕获异常并修复一次</h3>
+<p>在 <code>backend/app/agent/nodes.py</code> 的 <code>node_structured_query()</code> 中，替换原来的 <code>with QuerySessionLocal() as db:</code> 两行代码（末尾 <code>return</code> 保留）：</p>
+<div class="codeblock" data-language="python"><div class="codebar"><span>python</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>    try:
+        with QuerySessionLocal() as db:
+            safe_sql, rows, truncated = nl2sql_service.execute_select(db, sql)
+    # 「新增」报未知列时，先退出上面的 with 关闭旧会话，再修复并重新执行一次。
+    except nl2sql_service.UnknownColumnError:
+        get_stream_writer()("SQL 引用了不存在的列，正在修复")
+        repaired_sql = nl2sql_service.generate_sql(state["question"], failed_sql=sql)
+        with QuerySessionLocal() as db:
+            safe_sql, rows, truncated = nl2sql_service.execute_select(db, repaired_sql)</code></pre></div>
+<p>如果修复后的 SQL 再次报错，异常会直接抛给外层 SSE 服务，返回错误提示，不会死循环重试。</p>
+<h3 id="section-05">1.4 故意喂一条错 SQL，验证修复是否生效</h3>
+<p>平时大模型大多能直接写对 <code>rating</code>，很难自然触发修复。这里在终端用 <code>patch.object(模块, "函数名", 替换函数)</code> 临时把 <code>generate_sql</code> 换成测试函数：</p>
+<ul>
+<li>第一次调用时，故意返回写错列名 <code>r.score</code> 的 SQL；</li>
+<li>触发修复后（收到 <code>failed_sql</code>），再调用真正的 <code>generate_sql</code> 让模型修正。</li>
+</ul>
+<p>在 <code>backend</code> 目录运行 <code>python</code>，粘贴执行（退出 <code>with</code> 后会自动恢复原函数）：</p>
+<div class="codeblock" data-language="python"><div class="codebar"><span>python</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>from unittest.mock import patch
+
+from app.services import chat_service, nl2sql_service
+
+bad_sql = "SELECT r.id AS review_id, r.score FROM reviews AS r WHERE r.product_id = 1"
+origin_generate_sql = nl2sql_service.generate_sql
+
+
+def fake_generate_sql(question: str, failed_sql: str | None = None) -&gt; str:
+    """第一次故意返回写错列名的 SQL，第二次走真实修复。"""
+    if not failed_sql:
+        return bad_sql
+    return origin_generate_sql(question, failed_sql=failed_sql)
+
+
+with patch.object(nl2sql_service, "generate_sql", fake_generate_sql):
+    for event in chat_service.stream_chat("查询商品 ID 为 1 的评价编号和评分", []):
+        print(event, end="")</code></pre></div>
+<p>核对终端输出：</p>
+<ol>
+<li><code>status</code> 事件里出现一次 <code>SQL 引用了不存在的列，正在修复</code>；</li>
+<li>最终 <code>done</code> 事件里的 <code>result.sql</code> 已把 <code>score</code> 修正为 <code>rating</code>，并正常查出数据。</li>
+</ol>
+<hr>
+<h2 id="section-06">2. 给语义检索加上主题相关性核对</h2>
+<p>Chroma 召回的候选最多只有 <code>TOP_K</code>（5）条，不必逐条调用 5 次模型。把这几条候选一次性打包发给模型，让它返回真正符合问题主题的编号列表，再用 Pydantic 校验输出，就能一次完成过滤。</p>
+<div class="codeblock" data-language="输出"><div class="codebar"><span>输出</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>Chroma 召回候选（最多 5 条） ─▶ 一次模型调用核对主题 ─▶ 仅保留相关候选展示到页面</code></pre></div>
+<h3 id="section-07">2.1 新建 <code>relevance.py</code> 批量核对候选相关性</h3>
+<p>新建 <code>backend/app/agent/relevance.py</code>，写入完整内容：</p>
+<div class="codeblock" data-language="python"><div class="codebar"><span>python</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>from typing import Any
+
+from pydantic import BaseModel, Field
+
+from app.services import llm_service
+
+_RELEVANCE_PROMPT = """你负责核对语义检索候选是否真正符合用户的问题主题。
+只输出一个 JSON 对象，格式为：{"relevant_ids":[编号列表]}，不要输出 Markdown 或解释。
+判断规则：
+- 仅保留文本内容明确符合问题主题的候选编号；没有符合项时返回空列表 []。
+- 不要因为字面沾边就保留。例如问「支持降噪的蓝牙耳机」时，只写静音按键的鼠标不相关；问「鞋子尺码偏大」时，说短裤尺码偏小的评价不相关。
+- 只能从提供的候选编号中选择，不能编造不存在的编号。"""
+
+
+class RelevanceDecision(BaseModel):
+    """模型核对后保留的候选编号列表。"""
+
+    relevant_ids: list[int] = Field(default_factory=list, description="相关候选编号")
+
+
+def filter_relevant_rows(
+    question: str, kind: str, rows: list[dict[str, Any]],
+) -&gt; list[dict[str, Any]]:
+    """核对语义候选是否符合问题主题，只保留通过核对的记录。"""
+    if not rows:
+        return []
+
+    lines = []
+    for row in rows:
+        if kind == "product":
+            text = f"商品：{row['name']}；类目：{row['category']}；描述：{row['description']}"
+        else:
+            text = f"商品：{row['product_name']}；评分：{row['rating']}；评价：{row['content']}"
+        lines.append(f"[{row['id']}] {text}")
+
+    user_prompt = f"用户问题：{question}\n\n候选列表：\n" + "\n".join(lines)
+    answer = llm_service.complete_text(_RELEVANCE_PROMPT, user_prompt)
+    decision = RelevanceDecision.model_validate_json(answer)
+    allowed = set(decision.relevant_ids)
+    # 按原始相似度顺序过滤；若模型编造了不存在的编号，会被 in allowed 自动忽略。
+    return [row for row in rows if row["id"] in allowed]</code></pre></div>
+<p>模型调用失败或返回的 JSON 格式不合法时，异常直接向上抛出，由现有 SSE 错误处理结束请求，不把未核对的候选降级放行。</p>
+<h3 id="section-08">2.2 在语义查询节点接入相关性核对</h3>
+<p>在 <code>backend/app/agent/nodes.py</code> 的应用模块导入区，将 <code>from app.agent import context</code> 改为：</p>
+<div class="codeblock" data-language="python"><div class="codebar"><span>python</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code># 「新增」引入主题相关性核对模块
+from app.agent import context, relevance</code></pre></div>
+<p>替换 <code>node_semantic_query()</code>：</p>
+<div class="codeblock" data-language="python"><div class="codebar"><span>python</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>def node_semantic_query(state: AgentState) -&gt; AgentState:
+    """检索商品或评价并核对主题相关性，只保留相关记录。"""
+    kind = "product" if state["action"] == "semantic_product" else "review"
+    raw_rows = semantic_service.search_records(state["question"], kind)
+    # 「新增」检索到候选时发出进度并核对主题相关性；无候选时直接返回空列表。
+    if raw_rows:
+        get_stream_writer()("正在核对检索结果的相关性...")
+    rows = relevance.filter_relevant_rows(state["question"], kind, raw_rows)
+    return {"sql": "", "rows": rows, "truncated": False}</code></pre></div>
+<p>在同一文件的 <code>node_prepare_result()</code> 中，替换构造 <code>summary</code> 的 <code>if / else</code> 块（保留上方的 <code>result</code> 组装和末尾 <code>return</code>）：</p>
+<div class="codeblock" data-language="python"><div class="codebar"><span>python</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>    if state["action"] == "sql":
+        summary = f"查询完成，共查询到 {len(rows)} 行；统计值请查看表格。"
+        if state["truncated"]:
+            summary += " 已达到查询行数上限，可能还有更多记录。"
+    else:
+        # 「新增」区分核对后保留条数与最大检索条数
+        summary = (
+            f"核对后保留 {len(rows)} 条相关语义结果"
+            f"（最多检索 {semantic_service.TOP_K} 条）。"
+        )</code></pre></div>
+<hr>
+<h2 id="section-09">3. 在对话页验证过滤效果与回归</h2>
+<p>启动后端和前端，打开对话页，在新对话中依次发送以下问题：</p>
+<div class="table-scroll" role="region" aria-label="正文表格" tabindex="-1"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th>核对重点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>「有哪些支持降噪的蓝牙耳机？」</td>
+<td>过程区出现「正在核对检索结果的相关性...」；结果表格保留「静音蓝牙耳机」，过滤掉只写静音按键的鼠标</td>
+</tr>
+<tr>
+<td>「哪些评价提到鞋子尺码偏大？」</td>
+<td>过程区出现相关性核对提示；结果表格保留「轻云运动跑鞋」提到尺码偏大的评价，过滤掉短裤尺码偏小的评价</td>
+</tr>
+<tr>
+<td>「不足五十块的商品」</td>
+<td>仍走 SQL 查询，过程区与结果表格保持正常</td>
+</tr>
+</tbody>
+</table></div>
+<p>具体保留条数和模型措辞可能随模型与数据略有变化；核对重点是过程区出现相关性核对提示、明显跑题候选已被过滤，且 SQL 路径不受影响。</p>
+<p>下一节将打通两条查询路径：SQL 查出逐条评价明细后，按商品范围补充 Chroma 检索，并按评价编号去重合并为统一证据。</p>
+<h2 id="section-10">本节代码下载</h2>
+<p>本节结束代码见 <a href="https://github.com/codenice-ai-org/ecom-analysis-agent/releases/tag/lesson-16-video-end" target="_blank" rel="noreferrer noopener" title="GitHub 私有仓库，需登录已获授权的账号并接受邀请" class="external-link">第 16 节 Release<span>私有仓库</span></a>。在 Release 页面的 <strong>Assets → Source code (zip)</strong> 下载完整项目。</p>
+</div></div><div class="page-end"><a href="lesson-15.html">← 上一节</a><a href="lesson-17.html">下一节 →</a></div><p class="footer-note">本地整理于 2026-12-09。按已有网页缓存保留正文，不包含课程视频和完整项目仓库。</p></main><nav class="toc" aria-label="本页大纲"><div class="toc-title">本页大纲</div><a class="level-2" href="#section-01">1. SQL 写错列名时，让模型自动修一次</a><a class="level-3" href="#section-02">1.1 在 nl2sql_service.py 里单独挑出「未知列」错误</a><a class="level-3" href="#section-03">1.2 让 generate_sql() 支持传入出错的 SQL</a><a class="level-3" href="#section-04">1.3 在 SQL 节点里捕获异常并修复一次</a><a class="level-3" href="#section-05">1.4 故意喂一条错 SQL，验证修复是否生效</a><a class="level-2" href="#section-06">2. 给语义检索加上主题相关性核对</a><a class="level-3" href="#section-07">2.1 新建 relevance.py 批量核对候选相关性</a><a class="level-3" href="#section-08">2.2 在语义查询节点接入相关性核对</a><a class="level-2" href="#section-09">3. 在对话页验证过滤效果与回归</a><a class="level-2" href="#section-10">本节代码下载</a></nav></div></body></html>

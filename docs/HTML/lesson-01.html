@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: file:; style-src 'self'; script-src 'self'; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'"><title>01. 项目介绍与成品演示 · 青戈离线笔记</title><link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head><body><header><button class="tool menu-toggle" aria-label="展开课程目录" type="button">目录</button><a class="brand" href="index.html">青戈<span> / </span>学习笔记</a><span class="badge">OFFLINE EDITION</span><div class="header-tools"><a class="tool markdown-button" href="../Markdown/lesson-01.md">Markdown</a><button id="theme-toggle" class="tool" type="button" aria-label="切换深浅主题">◐ 主题</button></div></header><div class="layout"><aside class="sidebar" aria-label="课程大纲"><p class="side-eyebrow">COURSE NOTEBOOK</p><p class="side-heading">电商数据分析 Agent</p><div class="side-meta">FastAPI + LangGraph · 离线笔记</div><label class="sr-only" for="course-search" >筛选课程</label><input id="course-search" class="search" type="search" placeholder="筛选章节…" aria-label="筛选课程章节"><ol class="course-list"><li><a class="course-link active" href="lesson-01.html" aria-current="page"><span class="num">01</span><span>项目介绍与成品演示</span></a></li><li><a class="course-link" href="lesson-02.html"><span class="num">02</span><span>环境配置和项目脚手架导入运行</span></a></li><li><a class="course-link" href="lesson-03.html"><span class="num">03</span><span>开发商品、订单、评价业务模块展示</span></a></li><li><a class="course-link missing" href="index.html#lesson-04"><span class="num">04</span><span>SSE对话骨架与固定回复<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-05"><span class="num">05</span><span>接入大模型实现自然语言转SQL<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-06"><span class="num">06</span><span>SQL校验与执行查询<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link" href="lesson-07.html"><span class="num">07</span><span>接入向量模型与建立索引</span></a></li><li><a class="course-link" href="lesson-08.html"><span class="num">08</span><span>手写相似度算法与语义检索</span></a></li><li><a class="course-link" href="lesson-09.html"><span class="num">09</span><span>数据库回查与语义检索展示</span></a></li><li><a class="course-link" href="lesson-10.html"><span class="num">10</span><span>查询路由与自动选择检索方式</span></a></li><li><a class="course-link" href="lesson-11.html"><span class="num">11</span><span>多轮对话：补全指代与省略</span></a></li><li><a class="course-link" href="lesson-12.html"><span class="num">12</span><span>查询范围澄清与日期边界</span></a></li><li><a class="course-link" href="lesson-13.html"><span class="num">13</span><span>用LangGraph组织查询状态与分支</span></a></li><li><a class="course-link" href="lesson-14.html"><span class="num">14</span><span>将图执行接入SSE对话</span></a></li><li><a class="course-link" href="lesson-15.html"><span class="num">15</span><span>从手写向量检索迁移到 Chroma</span></a></li><li><a class="course-link" href="lesson-16.html"><span class="num">16</span><span>SQL 有限修复与语义相关性核对</span></a></li><li><a class="course-link" href="lesson-17.html"><span class="num">17</span><span>补充语义检索与评价证据合并</span></a></li><li><a class="course-link" href="lesson-18.html"><span class="num">18</span><span>根据证据生成流式回答</span></a></li><li><a class="course-link missing" href="index.html#lesson-19"><span class="num">19</span><span>受控动作与人工确认全闭环<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-20"><span class="num">20</span><span>运行追踪、确认恢复与观测看板<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-21"><span class="num">21</span><span>用 MCP 解耦查询工具（Server + Client）<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-22"><span class="num">22</span><span>多模态扩展：买家晒图接入语义检索<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-23"><span class="num">23</span><span>首页巡检、边界收尾与 Agent 自动化评测<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-24"><span class="num">24</span><span>加餐 01｜MySQL 持久化检查点与动作幂等键<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-25"><span class="num">25</span><span>加餐 02｜BM25 + 向量 + Rerank 混合检索与 Token 成本监控<span class="missing-mark">未下载</span></span></a></li></ol><div class="sidebar-footer"><a href="index.html">总览与完整性说明</a><br>15 / 25 节已保存 · 仅供本地阅读</div></aside><main class="page"><div class="eyebrow">LESSON 01 / 25</div><h1>01. 项目介绍与成品演示</h1><div class="page-meta"><span>0 个代码块 · 0 幅 SVG 图解</span><a href="https://ai.codenice.cn/learn/ecom-analysis-agent/aa082422179a4bb8b92d88f3c8722303?pane=note" rel="noreferrer noopener">原课程页面 ↗</a></div><div class="prose-body"><div class="prose-body"><h2 id="section-01">1. 项目简介</h2>
+<p>做一个<strong>能听懂运营问题、能查真实电商数据、过程看得见</strong>的数据分析 Agent。</p>
+<p>运营 / 客服在对话里问，例如：</p>
+<ul>
+<li>「上周手机壳类目销量怎样？」</li>
+<li>「评价里大家吐槽什么？」</li>
+<li>「要不要把某个商品标成待复核？」</li>
+</ul>
+<p>系统先决定走<strong>结构化查询</strong>还是<strong>语义检索</strong>，再组织证据回答；涉及高风险动作时，要人工确认才执行。</p>
+<p>本节不写代码：先对齐目标、技术栈和整课路线，后续各节再逐块落地。</p>
+<h2 id="section-02">2. 学完你能得到什么</h2>
+<ul>
+<li>一个可运行的全栈项目：FastAPI + Vue 3 + LangGraph + MCP + RAG</li>
+<li>搞清「NL2SQL / RAG / 路由 / Agent 图 / 人工确认 / 可观测」各自解决什么问题，以及它们为什么必须配合</li>
+<li>简历与面试能讲清：为什么不能直接执行模型生成的 SQL、模糊评价为什么要上向量检索、哪些动作必须挡住等人确认</li>
+</ul>
+<h2 id="section-03">3. 适合谁</h2>
+<div class="table-scroll" role="region" aria-label="正文表格" tabindex="-1"><table>
+<thead>
+<tr>
+<th>适合</th>
+<th>不太适合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>有 Python 基础，想做 Agent 实战</td>
+<td>完全没写过 Python</td>
+</tr>
+<tr>
+<td>想把 NL2SQL、RAG、LangGraph 串成一条业务链</td>
+<td>只想调 Chat 接口、不关心工程约束</td>
+</tr>
+<tr>
+<td>需要参加企业面试、有能写进简历里的项目</td>
+<td>已有同类电商 Agent 经验、只想看论文</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>没有 Vue / FastAPI 也可跟学；脚手架账号体系会复用，本课重点在「数据诊断 Agent」这一层。</p>
+</blockquote>
+<h2 id="section-04">4. 技术栈</h2>
+<div class="table-scroll" role="region" aria-label="正文表格" tabindex="-1"><table>
+<thead>
+<tr>
+<th>层级</th>
+<th>技术</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>前端</td>
+<td>Vue 3 + Element Plus</td>
+<td>对话、过程区、商品/订单/评价只读页、观测看板</td>
+</tr>
+<tr>
+<td>后端</td>
+<td>FastAPI + SQLAlchemy + JWT</td>
+<td>业务 API、鉴权、SSE</td>
+</tr>
+<tr>
+<td>库</td>
+<td>MySQL 8</td>
+<td>商品 / 订单 / 评价及观测表</td>
+</tr>
+<tr>
+<td>向量</td>
+<td>Chroma（本地目录）</td>
+<td>评价等非结构化文本的语义检索</td>
+</tr>
+<tr>
+<td>编排</td>
+<td>LangGraph</td>
+<td>路由 → 查询 → 深挖 → 决策 →（可选）确认执行</td>
+</tr>
+<tr>
+<td>工具</td>
+<td>FastMCP（stdio 子进程）</td>
+<td>查 MySQL / Chroma / 历史运行</td>
+</tr>
+<tr>
+<td>模型</td>
+<td>OpenAI 兼容接口</td>
+<td>对话与 Embedding（可配 DeepSeek / 通义 / 硅基流动等）</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-05">5. 课程地图</h2>
+<div class="table-scroll" role="region" aria-label="正文表格" tabindex="-1"><table>
+<thead>
+<tr>
+<th>模块</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>业务数据底座</td>
+<td>环境准备、表设计与种子数据</td>
+</tr>
+<tr>
+<td>查询能力</td>
+<td>SSE 对话骨架、NL2SQL、SQL 安全、向量检索、查询路由</td>
+</tr>
+<tr>
+<td>图编排</td>
+<td>LangGraph 状态图、证据准备、多智能体调度</td>
+</tr>
+<tr>
+<td>行动与确认</td>
+<td>诊断报告与预警、人工确认门、并发与失败恢复</td>
+</tr>
+<tr>
+<td>工具与可观测</td>
+<td>MCP Server/Client、运行历史与反馈</td>
+</tr>
+<tr>
+<td>多模态与收尾</td>
+<td>图片描述接入检索、前端管理页、整体走查</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-06">6. 效果演示：三条路径</h2>
+<p>每个示例给出提问原文与观察重点，分别覆盖系统的三条主要路径。演示基于课程示例数据；SQL 由模型生成，语义召回受向量模型与索引内容影响，具体返回以当次运行结果为准。问题措辞会影响查询方式：识别到商品名、订单号或数量与统计口径时走结构化查询，否则默认语义检索（规则在「查询路由」一集展开）。</p>
+<h3 id="section-07">示例 1：用自然语言查询数据库（结构化查询）</h3>
+<p>输入：<code>洗衣液 2L 有哪些评价？</code></p>
+<ul>
+<li>过程区依次显示：调度 → 查询分析 Agent（路由判断 → 结构化查询）→ 报告决策 Agent；这一步下面是本次生成的 SQL 原文，可以拿去数据库执行核对；</li>
+<li>系统先判断「该走 SQL」，再生成 SQL 去查，而不是把问题直接丢给大模型；</li>
+<li>回答涉及的评价可在「评价数据」页面逐条核对；本例只保存低风险报告，不进入确认流程。</li>
+</ul>
+<p><strong>延伸阅读</strong>：NL2SQL、SQL 安全校验（查询能力）。</p>
+<h3 id="section-08">示例 2：换一种说法也能搜到（语义检索）</h3>
+<p>输入：<code>跑鞋脱胶</code></p>
+<ul>
+<li>该商品那条带图 1 星评价原文写的是「鞋底开胶了」，与提问用词不同，仍被召回；</li>
+<li>图片描述入库后，这条评价的检索文本带「晒图内容」标记——视觉模型生成的描述与正文一起参与检索；描述失败时索引保留纯文字评价，结果里就没有这个标记；</li>
+<li>「距离」衡量相似程度（余弦距离 = 1 − 余弦相似度），越小越相似；「语义检索」页面可以直接看命中片段与距离。</li>
+</ul>
+<p><strong>延伸阅读</strong>：向量检索与索引、图片描述接入检索。</p>
+<h3 id="section-09">示例 3：高风险操作必须人工确认</h3>
+<p>输入：<code>轻云运动跑鞋的差评有点多，看看并处理。</code></p>
+<ul>
+<li>证据触发预警或待复核动作时，系统暂停整组业务动作，弹出「需要人工确认」卡片，卡片里列出待执行动作与判断依据；确认后执行整组动作，取消则跳过，两种结果都记入运行历史；</li>
+<li>低分评价按商品分别累计，达到阈值才规划预警与待复核（阈值与计数口径在「动作决策」一集展开）；</li>
+<li>写入结果在「诊断报告」页面查看：诊断报告与预警通知两个页签，未读可逐条或一次性标记已读。</li>
+</ul>
+<blockquote>
+<p><strong>安全边界</strong>：系统能做到的止步于「标记 + 通知」，真正的处置仍由人做——Agent 在商品表上唯一能改的是一个两值字段，价格、库存、上下架、订单状态全部只读。</p>
+</blockquote>
+<p><strong>延伸阅读</strong>：动作决策、人工确认与恢复（行动与确认）。</p>
+<h2 id="section-10">7. 多智能体协作：三个角色</h2>
+<p>一次问答不是一个大模型从头干到尾：三个角色落在同一张 LangGraph 上，各自负责一组节点，角色之间由调度节点按固定规则交接——所以过程可回看、每一步可独立替换。</p>
+<div class="table-scroll" role="region" aria-label="正文表格" tabindex="-1"><table>
+<thead>
+<tr>
+<th>角色</th>
+<th>负责的步骤</th>
+<th>可以做什么</th>
+<th>不做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>调度</td>
+<td>流程启动、Agent 之间的交接</td>
+<td>按预定义流程交接任务、更新当前角色</td>
+<td>不查数据、不规划业务动作</td>
+</tr>
+<tr>
+<td>查询分析 Agent</td>
+<td>路由判断 → SQL / 语义查询 → 深挖 → 证据准备</td>
+<td>检索数据、整理证据</td>
+<td>不决定写什么数据</td>
+</tr>
+<tr>
+<td>报告决策 Agent</td>
+<td>动作决策 → 人工确认 → 执行</td>
+<td>按规则规划动作、必要时请求确认、执行允许的写操作</td>
+<td>不负责找证据</td>
+</tr>
+</tbody>
+</table></div>
+<p>在界面上：每一步的标签显示当前是哪个角色在工作，两个角色之间会经过一次「调度交接」，示例 3 能完整看到这一次交接。</p>
+<h2 id="section-11">8. 能力全景</h2>
+<p>成品的能力按四条线拆开，每条都写明「解决什么问题」和「实现上的关键点」——后面各节就是把这些逐块做出来。</p>
+<h3 id="section-12">查询与检索</h3>
+<ul>
+<li><strong>NL2SQL</strong>：把「洗衣液 2L 有哪些评价」这类问题变成可执行的 SQL，而不是让模型凭上下文编数字。关键点：提示词里交代表结构与允许的写法，生成之后先解析、再执行。</li>
+<li><strong>SQL 安全校验</strong>：所有查询进库前先过 SQLGlot 解析查询结构。关键点：只允许 SELECT，可查的表走白名单（商品 / 订单 / 评价 / 观测表），支持 JOIN、分组统计与子查询；不支持 CTE、UNION、跨库查询、变量、锁定读与优化器提示；结果最多 200 行，并设执行超时。</li>
+<li><strong>报错自纠</strong>：SQL 执行报错时把错误信息回喂给模型重试一次。关键点：只重试一次，仍失败就如实说明，不无限循环；统计类问题查不出来时明确说「给不出统计结论」。</li>
+<li><strong>向量语义检索</strong>：评价、商品描述这类非结构化文本向量化入库，按语义找相关片段。关键点：Chroma 本地持久化；距离 ≤ 0.5 判为相关；「语义检索」页面可以直接输入一句话看命中片段与距离——做 RAG 最容易糊弄自己的就是「看起来答对了」。</li>
+<li><strong>查询路由</strong>：先决定去哪查，再动手。关键点：点名商品、订单号、数量与统计口径走结构化查询，模糊主题走向量检索；判不出来时走兜底并说明，不硬猜。</li>
+<li><strong>多轮对话与指代消解</strong>：同一会话里接住上文（「那它的差评呢」）。关键点：短期记忆只在会话内生效，进模型前先把指代对象补齐。</li>
+<li><strong>输入兜底</strong>：空问题、超长输入、与业务无关的提问都要有明确回应，不把底层错误抛给用户。</li>
+</ul>
+<h3 id="section-13">编排与协作</h3>
+<ul>
+<li><strong>LangGraph 状态图</strong>：把路由、查询、深挖、证据准备、决策、确认、执行串成显式流程。关键点：节点各管一件事，状态在节点之间传递；循环与分支都有上限。</li>
+<li><strong>三角色协作</strong>：调度、查询分析 Agent、报告决策 Agent 分工——找证据的不写数据，写数据的不找证据。关键点：角色之间由调度节点交接，职责边界写死在流程里而不是靠提示词约束。</li>
+<li><strong>过程可见</strong>：把当前角色、阶段与工具调用实时推到前端。关键点：SSE 事件里带角色与节点标识，过程区按角色分色显示。</li>
+<li><strong>多来源证据合并</strong>：结构化查询结果、语义召回片段、历史运行都会进同一份证据。关键点：重复片段合并、标注来源，供回答时引用。</li>
+<li><strong>相关性判断</strong>：决定召回结果能不能当证据。关键点：距离阈值；纯语义证据不参与高风险动作的判断；统计类问题不拿评价片段冒充统计结果。</li>
+</ul>
+<h3 id="section-14">行动与安全</h3>
+<ul>
+<li><strong>诊断报告</strong>：每轮问答自动落一条报告，记录问题、关联商品、风险等级、证据条数与摘要。关键点：低风险自动保存，摘要只留前 500 字，完整内容回对话页看。</li>
+<li><strong>站内预警与待人工复核</strong>：低分评价按商品分别累计，达到阈值才规划预警与待复核。关键点：这是 Agent 在商品表上唯一能改的东西——价格、库存、上下架、订单状态全部只读。</li>
+<li><strong>人工确认门</strong>：动作里只要包含预警或待复核，整组业务动作挂起，等人在对话页确认或取消。关键点：确认前一行写操作都不会发生；取消即整组跳过；两种结果都记入运行历史。</li>
+<li><strong>并发保护与失败恢复</strong>：两次点击不能变成两次执行。关键点：确认走单进程锁；模型总结失败或执行中断时回到待确认状态，不留半执行结果。</li>
+<li><strong>一键巡检</strong>：首页按钮，用最近的数据跑一遍诊断，一次给出高风险报告、站内预警与待复核商品。</li>
+</ul>
+<h3 id="section-15">工程与前端</h3>
+<ul>
+<li><strong>MCP 工具化</strong>：把系统能力做成标准工具（查 MySQL / 检索 Chroma / 查历史运行），由 FastMCP Server 提供，主程序以 stdio 子进程拉起。关键点：对话图里的查询走 MCP，而不是直接调内部 service。</li>
+<li><strong>运行历史与反馈</strong>：每次运行可回看问题、路由、状态、总耗时与逐步步骤；对回答点赞点踩。关键点：运行记录、步骤、反馈三张观测表与看板共用同一份数据。</li>
+<li><strong>观测看板</strong>：按阶段统计耗时，并给出成功率、失败数、未完成数与点赞率。关键点：瓶颈一眼可见——那次实测里数据查询 11.4 秒，而意图路由、风险判断、动作决策都在几十毫秒。</li>
+<li><strong>图片描述接入检索</strong>：晒图先由视觉模型转成中文描述，再与评价正文一起向量化，图片里的内容因此也能被检索到。关键点：描述失败时降级为纯文字，不中断入库。</li>
+<li><strong>Vue 管理端与调试页</strong>：对话、运行历史、诊断报告、观测看板、商品 / 订单 / 评价只读页、语义检索调试与用户管理。</li>
+</ul>
+<h2 id="section-16">9. 效果演示成品源码与跟敲代码</h2>
+<p><a href="https://ai.codenice.cn/courses/ecom-analysis-agent#source" target="_blank" rel="noreferrer noopener" class="external-link">下载效果演示成品源码</a>：进入课程页后点击「下载源码」，需登录有效 VIP 账号。</p>
+<p>这是本节效果演示所用的成品源码，并非后续跟敲完成后的最终源码。需要提前查看项目效果时，可以先下载并在本地运行；最终实现与效果以跟敲结束时发布的源码为准。</p>
+<p>跟敲源码会随每节课程提交到 <a href="https://github.com/codenice-ai-org/ecom-analysis-agent" target="_blank" rel="noreferrer noopener" title="GitHub 私有仓库，需登录已获授权的账号并接受邀请" class="external-link">GitHub 仓库<span>私有仓库</span></a>，对应版本见各节笔记末尾的 Release。建议跟敲学员通过网站底部的「联系青哥」提供 GitHub 账号，申请开通仓库访问权限。</p>
+</div></div><div class="page-end"><a href="index.html">← 课程总览</a><a href="lesson-02.html">下一节 →</a></div><p class="footer-note">本地整理于 2026-12-09。按已有网页缓存保留正文，不包含课程视频和完整项目仓库。</p></main><nav class="toc" aria-label="本页大纲"><div class="toc-title">本页大纲</div><a class="level-2" href="#section-01">1. 项目简介</a><a class="level-2" href="#section-02">2. 学完你能得到什么</a><a class="level-2" href="#section-03">3. 适合谁</a><a class="level-2" href="#section-04">4. 技术栈</a><a class="level-2" href="#section-05">5. 课程地图</a><a class="level-2" href="#section-06">6. 效果演示：三条路径</a><a class="level-3" href="#section-07">示例 1：用自然语言查询数据库（结构化查询）</a><a class="level-3" href="#section-08">示例 2：换一种说法也能搜到（语义检索）</a><a class="level-3" href="#section-09">示例 3：高风险操作必须人工确认</a><a class="level-2" href="#section-10">7. 多智能体协作：三个角色</a><a class="level-2" href="#section-11">8. 能力全景</a><a class="level-3" href="#section-12">查询与检索</a><a class="level-3" href="#section-13">编排与协作</a><a class="level-3" href="#section-14">行动与安全</a><a class="level-3" href="#section-15">工程与前端</a><a class="level-2" href="#section-16">9. 效果演示成品源码与跟敲代码</a></nav></div></body></html>

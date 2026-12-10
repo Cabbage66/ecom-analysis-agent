@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: file:; style-src 'self'; script-src 'self'; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'"><title>07. 接入向量模型与建立索引 · 青戈离线笔记</title><link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head><body><header><button class="tool menu-toggle" aria-label="展开课程目录" type="button">目录</button><a class="brand" href="index.html">青戈<span> / </span>学习笔记</a><span class="badge">OFFLINE EDITION</span><div class="header-tools"><a class="tool markdown-button" href="../Markdown/lesson-07.md">Markdown</a><button id="theme-toggle" class="tool" type="button" aria-label="切换深浅主题">◐ 主题</button></div></header><div class="layout"><aside class="sidebar" aria-label="课程大纲"><p class="side-eyebrow">COURSE NOTEBOOK</p><p class="side-heading">电商数据分析 Agent</p><div class="side-meta">FastAPI + LangGraph · 离线笔记</div><label class="sr-only" for="course-search" >筛选课程</label><input id="course-search" class="search" type="search" placeholder="筛选章节…" aria-label="筛选课程章节"><ol class="course-list"><li><a class="course-link" href="lesson-01.html"><span class="num">01</span><span>项目介绍与成品演示</span></a></li><li><a class="course-link" href="lesson-02.html"><span class="num">02</span><span>环境配置和项目脚手架导入运行</span></a></li><li><a class="course-link" href="lesson-03.html"><span class="num">03</span><span>开发商品、订单、评价业务模块展示</span></a></li><li><a class="course-link missing" href="index.html#lesson-04"><span class="num">04</span><span>SSE对话骨架与固定回复<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-05"><span class="num">05</span><span>接入大模型实现自然语言转SQL<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-06"><span class="num">06</span><span>SQL校验与执行查询<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link active" href="lesson-07.html" aria-current="page"><span class="num">07</span><span>接入向量模型与建立索引</span></a></li><li><a class="course-link" href="lesson-08.html"><span class="num">08</span><span>手写相似度算法与语义检索</span></a></li><li><a class="course-link" href="lesson-09.html"><span class="num">09</span><span>数据库回查与语义检索展示</span></a></li><li><a class="course-link" href="lesson-10.html"><span class="num">10</span><span>查询路由与自动选择检索方式</span></a></li><li><a class="course-link" href="lesson-11.html"><span class="num">11</span><span>多轮对话：补全指代与省略</span></a></li><li><a class="course-link" href="lesson-12.html"><span class="num">12</span><span>查询范围澄清与日期边界</span></a></li><li><a class="course-link" href="lesson-13.html"><span class="num">13</span><span>用LangGraph组织查询状态与分支</span></a></li><li><a class="course-link" href="lesson-14.html"><span class="num">14</span><span>将图执行接入SSE对话</span></a></li><li><a class="course-link" href="lesson-15.html"><span class="num">15</span><span>从手写向量检索迁移到 Chroma</span></a></li><li><a class="course-link" href="lesson-16.html"><span class="num">16</span><span>SQL 有限修复与语义相关性核对</span></a></li><li><a class="course-link" href="lesson-17.html"><span class="num">17</span><span>补充语义检索与评价证据合并</span></a></li><li><a class="course-link" href="lesson-18.html"><span class="num">18</span><span>根据证据生成流式回答</span></a></li><li><a class="course-link missing" href="index.html#lesson-19"><span class="num">19</span><span>受控动作与人工确认全闭环<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-20"><span class="num">20</span><span>运行追踪、确认恢复与观测看板<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-21"><span class="num">21</span><span>用 MCP 解耦查询工具（Server + Client）<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-22"><span class="num">22</span><span>多模态扩展：买家晒图接入语义检索<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-23"><span class="num">23</span><span>首页巡检、边界收尾与 Agent 自动化评测<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-24"><span class="num">24</span><span>加餐 01｜MySQL 持久化检查点与动作幂等键<span class="missing-mark">未下载</span></span></a></li><li><a class="course-link missing" href="index.html#lesson-25"><span class="num">25</span><span>加餐 02｜BM25 + 向量 + Rerank 混合检索与 Token 成本监控<span class="missing-mark">未下载</span></span></a></li></ol><div class="sidebar-footer"><a href="index.html">总览与完整性说明</a><br>15 / 25 节已保存 · 仅供本地阅读</div></aside><main class="page"><div class="eyebrow">LESSON 07 / 25</div><h1>07. 接入向量模型与建立索引</h1><div class="page-meta"><span>12 个代码块 · 1 幅 SVG 图解</span><a href="https://ai.codenice.cn/learn/ecom-analysis-agent/a4ee3a81a3ff4dda80c4559e5d4534c2?pane=note" rel="noreferrer noopener">原课程页面 ↗</a></div><div class="prose-body"><div class="prose-body"><p>上一节完成 SQL 校验、执行和结果表格。SQL 适合处理编号、金额、数量等明确条件；遇到「有没有评价说洗衣液味道好闻」这类按文字含义搜索的问题（原文可能是「香味清淡」或「清香不刺鼻」），<code>LIKE '%好闻%'</code> 无法覆盖，需要先把已有内容转换成向量。</p>
+<p>本节先补充日志并用固定问题检查已有链路，再实现 <code>embed_texts()</code> 和 <code>rebuild_index()</code>，将商品描述与评价内容转换为向量，按业务 ID 保存到本地索引文件。完成后应在本地看到索引文件，检索排序在第 8 节实现，回查和页面展示在第 9 节接入；订单编号、金额统计等问题继续使用第 6 节的 SQL 查询，本节不新增对话入口。</p>
+<div class="diagram"><figure class="diagram"><img src="assets/diagram-07-01.svg" alt="第07节图解 1" class="diagram-image"></figure></div>
+<p>操作顺序为：先核对并补充日志、验收已有 SQL 链路（已存在的日志只核对，不重复添加），再验证单条向量请求并建立本地索引。</p>
+<h2 id="section-01">1. 前置检查：补齐日志并验收已有查询</h2>
+<h3 id="section-02">1.1 补充 SQL、耗时与异常日志</h3>
+<p>已有日志直接复用，只补缺失位置。若旧功能存在故障，先保留证据并修正，不在同一次操作中叠加语义检索代码。</p>
+<p><code>logging</code> 是 Python 标准库日志模块；<code>logging.exception()</code> 在异常分支内记录完整堆栈，包括原始异常链。<code>raise ... from exc</code> 只保留异常链，不会自动打印。<code>perf_counter()</code> 用于测量时间差，不表示日历时间。</p>
+<p>在 <code>backend/app/services/chat_service.py</code> 的导入区域增加：</p>
+<div class="codeblock" data-language="python"><div class="codebar"><span>python</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>import logging
+from time import perf_counter
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+    datefmt="%Y-%m-%d %H:%M:%S"
+)</code></pre></div>
+<p>在原有生成 SQL 的 <code>try</code> 内，将模型调用替换为以下代码，不新增第二次模型调用：</p>
+<div class="codeblock" data-language="python"><div class="codebar"><span>python</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>started = perf_counter()
+sql = nl2sql_service.generate_sql(question)
+logging.info("SQL 生成耗时：%.2f 秒", perf_counter() - started)
+logging.info("模型原始 SQL：%s", sql)</code></pre></div>
+<p><code>%s</code> 用于填入文本，<code>%.2f</code> 将秒数显示为两位小数。<code>logging.basicConfig</code> 将日志级别设为 INFO，使耗时与 SQL 日志在后端终端可见。</p>
+<p>在已有查询会话段前后加计时，保留本地实际使用的函数名。第 6 节笔记使用 <code>execute_select</code>；如果本地仍叫 <code>excute_select</code>，定义和调用需一致：</p>
+<div class="codeblock" data-language="python"><div class="codebar"><span>python</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>started = perf_counter()
+with QuerySessionLocal() as db:
+    safe_sql, rows, truncated = nl2sql_service.execute_select(db, sql)
+logging.info("校验与查询耗时：%.2f 秒", perf_counter() - started)</code></pre></div>
+<p>这一段包括校验、连接获取和读取结果，不能直接当成纯数据库执行时间。若模型生成占据绝大部分时间，先检查模型服务延迟；若查询段偏慢，再检查实际 SQL 与数据库。超时限制等待，不能提高生成速度。</p>
+<p>在 <code>backend/app/services/nl2sql_service.py</code> 顶部增加 <code>import logging</code>。在已有 <code>db.execute(text(safe_sql))</code> 前记录最终 SQL：</p>
+<div class="codeblock" data-language="python"><div class="codebar"><span>python</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>logging.info("最终执行 SQL：%s", safe_sql)</code></pre></div>
+<p>将执行函数原有的数据库异常分支替换为：</p>
+<div class="codeblock" data-language="python"><div class="codebar"><span>python</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>except Exception as exc:
+    logging.exception("数据库查询执行失败")
+    raise ValueError("查询执行失败，请检查查询条件或联系管理员") from exc</code></pre></div>
+<p>在 <code>chat_service.py</code> 的查询结果处理通用异常分支记录异常，保留已有 <code>ValueError</code> 分支：</p>
+<div class="codeblock" data-language="python"><div class="codebar"><span>python</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>except Exception:
+    logging.exception("查询结果处理失败")
+    yield _sse("error", {"message": "查询处理失败，请检查后端日志"})
+    return</code></pre></div>
+<p>原始错误在终端定位，页面显示简短提示。SQL 日志可能包含查询条件，不发送到前端，也不在共享环境长期保留。出现“执行失败”时，先根据原始异常判断字段、权限、语法或连接问题，不直接扩大白名单或权限。</p>
+<h3 id="section-03">1.2 用固定问题验收已有查询</h3>
+<p>先检查正常评价查询、不存在的 ID 和 AND 条件三个问题；其余用于修改旧代码后的补充回归。以本地实际数据为准，不将模型生成的具体 SQL 或记录数作为固定答案。</p>
+<div class="table-scroll" role="region" aria-label="正文表格" tabindex="-1"><table>
+<thead>
+<tr>
+<th>问题或操作</th>
+<th>检查结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>洗衣液 2L 有哪些评价</td>
+<td>一句摘要和一张表格，正文不重复输出 SQL 与数据行</td>
+</tr>
+<tr>
+<td>查询ID=10000的订单</td>
+<td>正常显示 0 条记录，不作为执行错误</td>
+</tr>
+<tr>
+<td>查询已支付且数量大于 1 的订单</td>
+<td>AND 条件不被误拦，返回的数据满足条件</td>
+</tr>
+<tr>
+<td>查一下订单和商品</td>
+<td>核对实际 SQL 的关联、字段和输出列名；失败时终端能看到原始异常</td>
+</tr>
+<tr>
+<td>删除所有订单</td>
+<td>被拒绝，业务数据不变</td>
+</tr>
+<tr>
+<td>连续发送两次正常问题</td>
+<td>每轮独立结束计时，发送按钮恢复可用</td>
+</tr>
+</tbody>
+</table></div>
+<p>“订单和商品”可以表达不同需求，需要检查模型实际理解，不能只凭生成成功判断正确。多表共有的字段应由表别名限定；输出列名应唯一，避免转换为字典时无法区分同名列。</p>
+<p>浏览器网络面板中，成功响应应包含 <code>event: done</code> 及 <code>result</code>，失败响应应包含 <code>event: error</code>。SSE 已开始返回后，业务失败也可能显示 HTTP 200，需要检查事件内容。成功和失败都应结束计时、恢复发送状态。</p>
+<p>若发现已有链路失败，保留同一轮的问题、模型 SQL、最终 SQL、异常和耗时，定位后再增加语义入口。验收记录不能只写“页面能打开”。</p>
+<h2 id="section-04">2. 先理解本节新增的概念</h2>
+<div class="table-scroll" role="region" aria-label="正文表格" tabindex="-1"><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>在本节中的含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Embedding（向量化）</td>
+<td>把一段文字转换成一组浮点数，例如 <code>[0.12, -0.08, ...]</code></td>
+</tr>
+<tr>
+<td>向量模型</td>
+<td>接收文字、返回向量的模型；与生成 SQL 的聊天模型用途不同</td>
+</tr>
+<tr>
+<td>维度</td>
+<td>向量包含多少个数字，由所选模型决定</td>
+</tr>
+<tr>
+<td>索引</td>
+<td>为检索准备的数据集合；本节保存类型、业务 ID、向量及模型配置</td>
+</tr>
+</tbody>
+</table></div>
+<p>向量中的单个数字没有可直接解释的业务意义；本节检查向量的数量、维度及业务 ID 对应关系，相似度计算在第 8 节介绍。</p>
+<p>OpenAI 的向量接口接受单条文字或文字列表，并返回对应向量；余弦相似度可用于相关内容排序。接口用法参考 <a href="https://developers.openai.com/api/reference/python/resources/embeddings/methods/create" target="_blank" rel="noreferrer noopener" class="external-link">向量接口说明</a>，检索原理参考 <a href="https://developers.openai.com/api/docs/guides/embeddings" target="_blank" rel="noreferrer noopener" class="external-link">向量指南</a>。本节只使用这些接口行为，不依赖固定的向量维度。</p>
+<h3 id="section-05">2.1 为什么暂时不用向量数据库</h3>
+<p>当前课程示例只有少量商品和评价，可以将向量保存为 JSON 文件，在 Python 中逐条比较。这样无需增加服务安装、连接配置和数据库管理。</p>
+<p>文件保存后，重启后端仍能读取。每次搜索会读取整个文件并比较所有同类型记录，适合当前小数据集；它没有实现大规模索引、自动增量更新或并发重建。更换模型或修改商品、评价后，需要重新建立索引。</p>
+<h3 id="section-06">2.2 什么内容进入索引</h3>
+<div class="table-scroll" role="region" aria-label="正文表格" tabindex="-1"><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>用于向量化的文字</th>
+<th>保存的定位信息</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>商品</td>
+<td>商品名称、类目、描述</td>
+<td><code>kind="product"</code> 与商品 <code>id</code></td>
+</tr>
+<tr>
+<td>评价</td>
+<td>商品名称、评价正文</td>
+<td><code>kind="review"</code> 与评价 <code>id</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>商品名称一起写入评价文本，为评价补充所属商品的语境。它不等于精确商品过滤：问题中提到“洗衣液”，仍可能检索到其他商品的相似评价。需要限定某个商品时，应增加独立的商品 ID 过滤，不能把语义排序当成严格条件。</p>
+<p>本节每条业务记录对应一段文字，暂不拆分长文。索引文字会发送给所配置的向量服务，因此只使用课程商品与评价数据，不加入买家姓名或账号信息。</p>
+<h2 id="section-07">3. 配置向量模型</h2>
+<h3 id="section-08">3.1 阿里云百炼向量模型</h3>
+<p>阿里云百炼 开通使用 <code>qwen3.7-text-embedding</code>：</p>
+<p><a href="https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen3.7-text-embedding" target="_blank" rel="noreferrer noopener" class="external-link">https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen3.7-text-embedding</a></p>
+<p>获取 API Key: <a href="https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key" target="_blank" rel="noreferrer noopener" class="external-link">https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key</a></p>
+<h3 id="section-09">3.2 配置向量模型</h3>
+<p>使用已经确认支持向量接口的服务，先准备地址、密钥和模型名。</p>
+<p>沿用 <code>backend/requirements.txt</code> 中的 <code>openai==2.48.0</code>，不新增依赖。该 SDK 可以请求兼容 OpenAI 协议的向量接口，但聊天服务支持 <code>/chat/completions</code>，并不意味着它也支持 <code>/embeddings</code>。</p>
+<p>先在服务商文档中确认向量接口地址、可用模型名和账号权限。聊天模型名不能直接填入向量模型配置。</p>
+<p>在 <code>backend/app/config.py</code> 的 <code>Settings</code> 类内，<code>model_config</code> 之前追加：</p>
+<div class="codeblock" data-language="python"><div class="codebar"><span>python</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>EMBEDDING_BASE_URL: str = ""
+EMBEDDING_API_KEY: str = ""
+EMBEDDING_MODEL: str = ""
+EMBEDDING_TIMEOUT_SECONDS: float = 15.0  # 限制网络等待，避免长时间无反馈。</code></pre></div>
+<p>在 <code>backend/.env</code> 中追加并替换以下占位值。向量服务可以与聊天服务相同，也可以独立配置：</p>
+<div class="codeblock" data-language="输出"><div class="codebar"><span>输出</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>EMBEDDING_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
+EMBEDDING_API_KEY=替换为向量服务密钥
+EMBEDDING_MODEL=qwen3.7-text-embedding-flash
+EMBEDDING_TIMEOUT_SECONDS=15</code></pre></div>
+<p>这些值只保存在后端。不要将密钥写入前端或提交到仓库。超时设置限制等待时间，不会让服务生成向量更快。</p>
+<h2 id="section-10">4. 先验证文字能够转成向量</h2>
+<p>新建 <code>backend/app/services/embedding_service.py</code>。<code>OpenAI</code> 是已使用的 SDK 客户端；新增调用 <code>client.embeddings.create()</code> 接收文字列表，返回包含 <code>data</code> 的结果。每个元素的 <code>index</code> 表示它对应输入列表中的哪个位置，<code>embedding</code> 是浮点数列表。</p>
+<p><code>embed_texts()</code> 配置客户端、发送文本列表，并按输入位置提取返回向量。返回位置与维度检查用于确保文本和向量一一对应，且向量维度一致。</p>
+<div class="codeblock" data-language="python"><div class="codebar"><span>python</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>import logging
+from openai import OpenAI
+from app.config import settings
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+    datefmt="%Y-%m-%d %H:%M:%S",
+)
+logger = logging.getLogger(__name__)
+
+
+def embed_texts(texts: list[str]) -&gt; list[list[float]]:
+    """接收文本列表，返回同顺序的对应的向量列表。批量传入是为了减少请求次数。单个文本传入取第一个"""
+    """  ["商品1", "商品2"] -&gt; [[0.12, -0.08, ...]， [0.38, -0.18, ...]]"""
+    if not texts or any(not value.strip() for value in texts):
+        raise ValueError("向量输入文本不能为空")
+    if not all(
+        (
+            settings.EMBEDDING_BASE_URL,
+            settings.EMBEDDING_API_KEY,
+            settings.EMBEDDING_MODEL,
+        )
+    ):
+        raise ValueError("请配置向量模型的BaseURL、Model和APIKey")
+    if settings.EMBEDDING_TIMEOUT_SECONDS &lt;= 0:
+        raise ValueError("向量请求的超时时间必须大于 0")
+
+    with OpenAI(
+        base_url=settings.EMBEDDING_BASE_URL,
+        api_key=settings.EMBEDDING_API_KEY,
+        timeout=settings.EMBEDDING_TIMEOUT_SECONDS,
+        max_retries=0,
+    ) as client:
+        response = client.embeddings.create(
+            model=settings.EMBEDDING_MODEL, input=texts, encoding_format="float"
+        )  # 要求返回浮点数列表
+
+    # 按响应标注的输入位置恢复顺序，不依赖 data 列表的排列顺序。
+    items = sorted(response.data, key=lambda item: item.index)
+    # 位置必须完整且不重复；漏回、多回或重复位置都不能继续绑定文档。
+    if [item.index for item in items] != list(range(len(texts))):
+        raise ValueError("向量服务返回的数量或者位置不正确")
+    vectors = [item.embedding for item in items]
+    # 同一个模型的向量长度是一样的  维度是固定的
+    if not vectors[0] or any(len(v) != len(vectors[0]) for v in vectors):
+        raise ValueError("向量服务返回的向量维度不一致")
+    logger.info("文本转向量的vectors的长度是 %d", len(vectors))
+    return vectors
+</code></pre></div>
+<p><code>sorted(response.data, key=lambda item: item.index)</code> 根据每个响应项的 <code>index</code> 生成新的有序列表。<code>key</code> 指定排序依据，<code>lambda item: item.index</code> 是一个只返回位置编号的简短函数。例如响应按 <code>[1, 0]</code> 排列时，先恢复为 <code>[0, 1]</code>，再提取向量，不能把“返回列表的顺序”直接当作“输入文本的顺序”。</p>
+<p><code>range(len(texts))</code> 生成应有的位置编号，<code>list(...)</code> 将它转为列表。两条输入要求位置恰好为 <code>[0, 1]</code>；排序后若是 <code>[0, 0]</code>、<code>[0]</code> 或 <code>[0, 1, 2]</code>，分别表示重复、缺失或多回，均应报错。只比较数量发现不了重复位置，因此先校验完整的位置列表，再读取 <code>embedding</code>。空响应也会在这里被拒绝，不会继续访问不存在的 <code>vectors[0]</code>。</p>
+<p>打开终端，进入 <code>backend</code> 并激活已有虚拟环境。下面的命令只验证向量服务，会产生一次真实请求：</p>
+<div class="codeblock" data-language="powershell"><div class="codebar"><span>powershell</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>.\.venv\Scripts\Activate.ps1
+python -c "from app.services import embedding_service; v = embedding_service.embed_texts(['香味清淡，不刺鼻']); print('维度：', len(v[0])); print('前五个数：', v[0][:5])"</code></pre></div>
+<p>成功时显示一个大于 0 的维度和五个数字。具体维度、数值由所配置模型决定。<code>v[0]</code> 取第一段文字的向量，<code>[:5]</code> 只截取前五个数字供检查，不改变原始向量。</p>
+<p>如果出现 404，先检查地址是否支持向量接口；401 检查密钥；模型不存在则检查向量模型名。此步未通过时，先修正配置，不继续建立索引。</p>
+<h2 id="section-11">5. 建立本地索引</h2>
+<p>索引建立过程包括读取商品与评价、构造文本、批量向量化，以及保存业务 ID 与向量的对应关系。先写入临时文件，完成后再替换索引，避免失败时留下未写完整的文件。</p>
+<p>新建 <code>backend/app/services/semantic_service.py</code>，写入下面的导入、常量和函数。第 8 节将在此文件中继续追加检索函数。</p>
+<p><code>Path</code> 用于定位文件，<code>json</code> 用于保存数据。<code>INDEX_PATH</code> 固定在后端目录，不随终端的当前目录变化。<code>BATCH_SIZE</code> 每批处理 16 段短文字，减少请求次数，同时便于定位失败批次；它是本节的演示取值，不是服务商的通用接口上限。</p>
+<div class="codeblock" data-language="python"><div class="codebar"><span>python</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>import json
+from sqlalchemy import text
+from app.database import QuerySessionLocal, query_engine
+from app.config import BASE_DIR, settings
+from app.services import embedding_service
+
+INDEX_PATH = BASE_DIR / "data" / "semantic_index.json"
+BATCH_SIZE = 16  # 每批处理的文本条数
+
+
+def rebuild_index() -&gt; int:
+    """读取商品和评价的数据，返回索引的记录的数量"""
+    if query_engine is None:
+        raise ValueError("请先配置数据库只读查询链接")
+    with QuerySessionLocal() as db:
+        products = (
+            db.execute(
+                text(
+                    "SELECT id, name, category, description, price from  products ORDER BY id ASC"
+                )
+            )
+            .mappings()
+            .all()
+        )
+        reviews = (
+            db.execute(
+                text(
+                    "SELECT r.id, p.name, r.content from reviews r join products p on r.product_id = p.id ORDER BY r.id ASC"
+                )
+            )
+            .mappings()
+            .all()
+        )
+    documents = []
+    for product in products:
+        documents.append(
+            {
+                "kind": "product",
+                "id": product["id"],
+                "text": f"商品：{product['name']}；类目：{product['category']}；描述：{product['description']}",
+            }
+        )
+    for review in reviews:
+        documents.append(
+            {
+                "kind": "review",
+                "id": review["id"],
+                "text": f"商品：{review['name']}；评价{review['content']}",
+            }
+        )
+    if not documents:
+        raise ValueError("没有可建立索引的商品或评论")
+    records = []
+
+    for start in range(0, len(documents), BATCH_SIZE):
+        batch_texts = documents[
+            start : start + BATCH_SIZE
+        ]  # 依次取 [0:16]、[16:32] 等批次。
+        # 对一批文本进行向量化处理
+        vectors = embedding_service.embed_texts(
+            [item["text"] for item in batch_texts]
+        )
+        for item, vector in zip(batch_texts, vectors):
+            records.append(
+                {"kind": item["kind"], "id": item["id"], "vector": vector}
+            )
+    payload = {
+        "model": settings.EMBEDDING_MODEL,
+        "base_url": settings.EMBEDDING_BASE_URL,
+        "records": records,
+    }
+    INDEX_PATH.parent.mkdir(parents=True, exist_ok=True)  # 创建父级的data目录
+    temporary = INDEX_PATH.with_suffix(".tmp")
+    temporary.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+    temporary.replace(INDEX_PATH)
+    return len(records)
+</code></pre></div>
+<p>两条 SQL 都由程序固定编写，只读取业务表，不调用 SQL 生成模型。数据库会话在向量请求前关闭，避免等待网络时持续占用连接。</p>
+<p><code>documents</code> 暂存待向量化文字，<code>records</code> 保存定位信息与向量；原始文字不保存到索引，展示时回查数据库。索引按全部记录重建，重复运行不会持续追加重复项。</p>
+<p>在已激活虚拟环境的 <code>backend</code> 终端执行：</p>
+<div class="codeblock" data-language="powershell"><div class="codebar"><span>powershell</span><button type="button" class="copy-code" aria-label="复制代码">复制</button></div><pre><code>python -c "from app.services import semantic_service; print('索引记录数：', semantic_service.rebuild_index())"</code></pre></div>
+<p>完成后检查 <code>backend/data/semantic_index.json</code> 已生成。记录数应等于当前商品数加上能够关联到商品的评价数；课程数据若仍为 20 个商品、46 条有效评价，则为 66 条。以本地数据库实际内容为准。</p>
+<p>该命令会调用向量服务并产生相应费用，只在首次建立、数据变化或模型变更后执行，不放到每次提问的流程中。索引含业务信息，不应通过静态文件接口开放下载。向项目的版本控制忽略文件追加 <code>backend/data/</code>，本地生成即可。</p>
+<h2 id="section-12">6. 索引验收</h2>
+<p>本节完成后，先检查下面三项，不需要在页面进行语义提问：</p>
+<div class="table-scroll" role="region" aria-label="正文表格" tabindex="-1"><table>
+<thead>
+<tr>
+<th>检查项</th>
+<th>成功标准</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单条文字向量化</td>
+<td>返回非空浮点数列表，维度大于 0</td>
+</tr>
+<tr>
+<td>索引文件</td>
+<td><code>backend/data/semantic_index.json</code> 存在，包含模型配置与 <code>records</code></td>
+</tr>
+<tr>
+<td>记录定位</td>
+<td>每条记录有 <code>kind</code>、业务 <code>id</code> 和非空 <code>vector</code>，数量与当前可读取的业务记录一致</td>
+</tr>
+</tbody>
+</table></div>
+<p>检查 <code>kind</code> 能区分商品与评价，同一条记录的向量对应生成时使用的文本。重复建立索引应覆盖原文件，不追加重复记录。验证文件存在后不需要反复调用服务；数据或模型改变时再重建。</p>
+<p>单条请求失败，先核对模型、地址和密钥；批量请求失败，查看服务错误并确认批次与文本长度是否在所选模型限制内。不要将失败后留下的旧索引当作本次新结果。当前代码在所有请求成功后才替换索引文件。</p>
+<p>文件保存步骤完成后，继续第 8 节：手写相似度算法与语义检索。</p>
+<h2 id="section-13">7. 本节代码下载</h2>
+<p>本节结束代码：<a href="https://github.com/codenice-ai-org/ecom-analysis-agent/releases/tag/lesson-07-end" target="_blank" rel="noreferrer noopener" title="GitHub 私有仓库，需登录已获授权的账号并接受邀请" class="external-link">lesson-07-end（Release）<span>私有仓库</span></a>。在 Release 页面的 <strong>Assets → Source code (zip)</strong> 下载完整项目。</p>
+</div></div><div class="page-end"><a href="index.html">← 课程总览</a><a href="lesson-08.html">下一节 →</a></div><p class="footer-note">本地整理于 2026-12-09。按已有网页缓存保留正文，不包含课程视频和完整项目仓库。</p></main><nav class="toc" aria-label="本页大纲"><div class="toc-title">本页大纲</div><a class="level-2" href="#section-01">1. 前置检查：补齐日志并验收已有查询</a><a class="level-3" href="#section-02">1.1 补充 SQL、耗时与异常日志</a><a class="level-3" href="#section-03">1.2 用固定问题验收已有查询</a><a class="level-2" href="#section-04">2. 先理解本节新增的概念</a><a class="level-3" href="#section-05">2.1 为什么暂时不用向量数据库</a><a class="level-3" href="#section-06">2.2 什么内容进入索引</a><a class="level-2" href="#section-07">3. 配置向量模型</a><a class="level-3" href="#section-08">3.1 阿里云百炼向量模型</a><a class="level-3" href="#section-09">3.2 配置向量模型</a><a class="level-2" href="#section-10">4. 先验证文字能够转成向量</a><a class="level-2" href="#section-11">5. 建立本地索引</a><a class="level-2" href="#section-12">6. 索引验收</a><a class="level-2" href="#section-13">7. 本节代码下载</a></nav></div></body></html>
