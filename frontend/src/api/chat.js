@@ -2,100 +2,99 @@ import router from '@/router'
 import { ElMessage } from 'element-plus'
 import { getToken, logout } from '@/utils/auth'
 
-// 每个事件包含 event 行和 JSON data，格式错误的事件独立丢弃。
+/**
+ * 解析一段 SSE 文本，返回 { event, data }
+ * 事件之间以空行分隔；单行格式为 `event: 名称` 与 `data: JSON`
+ */
 function parseBlock(block) {
   let event = ''
   const dataLines = []
-  for (const line of block.split('\n')) {
-    if (line.startsWith('event:')) event = line.slice(6).trim()
-    else if (line.startsWith('data:')) dataLines.push(line.slice(5).trim())
-  }
-  if (!event) return null
-  try {
-    const data = JSON.parse(dataLines.join('\n') || '{}')
-    if (!data || typeof data !== 'object' || Array.isArray(data)) return null
-    return { event, data }
-  } catch {
-    return null
-  }
-}
 
-export function chatStream(question, handlers = {}) {
-  const controller = new AbortController()
-  const run = async () => {
-    let reader
-    try {
-      const res = await fetch('/api/chat/stream', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${getToken()}`
-        },
-        body: JSON.stringify({ question }),
-        signal: controller.signal
-      })
-      // fetch 不经过 Axios 拦截器，需要自行清理过期登录态。
-      if (res.status === 401) {
-        ElMessage.error('登录状态已失效，请重新登录')
-        logout()
-        router.push('/login')
-        return
-      }
-      if (!res.ok) {
-        throw new Error(`请求失败（HTTP ${res.status}）`)
-      }
-
-      reader = res.body.getReader()
-      const decoder = new TextDecoder('utf-8')
-      let buffer = ''
-      let terminal = false
-      const dispatch = (block) => {
-        // done 或 error 后不再接收后续事件。
-        if (terminal) return
-        const parsed = parseBlock(block)
-        if (!parsed) return
-        const { event, data } = parsed
-        if (event === 'status') handlers.onStatus?.(data.message ?? '', data)
-        else if (event === 'token') handlers.onToken?.(data.content ?? '')
-        else if (event === 'done') {
-          terminal = true
-          handlers.onDone?.(data)
-        } else if (event === 'error') {
-          terminal = true
-          handlers.onError?.(data.message || '对话处理失败')
-        }
-      }
-
-      while (!terminal) {
-        const { done, value } = await reader.read()
-        if (done) break
-        // 先累积再统一换行，兼容 CRLF 恰好被网络分块拆开的情况。
-        buffer = (buffer + decoder.decode(value, { stream: true })).replace(/\r\n/g, '\n')
-        let index
-        while (!terminal && (index = buffer.indexOf('\n\n')) !== -1) {
-          dispatch(buffer.slice(0, index))
-          buffer = buffer.slice(index + 2)
-        }
-      }
-      buffer += decoder.decode()
-      if (!terminal && buffer.trim()) dispatch(buffer)
-      // 连接关闭不等于正常完成，只有收到终止事件才能按协议结束。
-      if (!terminal) handlers.onError?.('对话连接提前结束，请重试')
-    } catch (err) {
-      if (err?.name !== 'AbortError') {
-        handlers.onError?.(err?.message || '网络异常，请检查后端服务')
-      }
-    } finally {
-      if (reader) {
-        try {
-          await reader.cancel()
-        } catch {
-          // 连接已断开时仍需释放读取锁并执行页面收尾。
-        }
-        reader.releaseLock()
-      }
-      handlers.onFinish?.()
+  for (const raw of block.split('\n')) {
+    const line = raw.trim()
+    if (!line) continue
+    if (line.startsWith('event:')) {
+      event = line.slice(6).trim()
+    } else if (line.startsWith('data:')) {
+      dataLines.push(line.slice(5).trim())
     }
   }
-  return { run, abort: () => controller.abort() }
+
+  if (!event) return null
+
+  const raw = dataLines.join('\n')
+  if (!raw) return { event, data: {} }
+
+  // 数据格式错误交给请求层反馈，避免丢失事件后仍正常结束页面加载。
+  return { event, data: JSON.parse(raw) }
+}
+
+/**
+ * 以 SSE 的方式提问，逐条事件回调
+ *
+ * 使用 fetch 读取响应流，并处理登录失效与请求错误。
+ */
+export async function chatStream(question, handlers = {}) {
+  try {
+    const res = await fetch('/api/chat/stream', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${getToken()}`
+      },
+      // 「新增」当前问题单独提交，历史来自页面已有消息
+      body: JSON.stringify({ question, history: handlers.history || [] })
+    })
+
+    // fetch 不经过 axios 拦截器，登录失效要在这里自己处理
+    if (res.status === 401) {
+      ElMessage.error('登录状态已失效，请重新登录')
+      logout()
+      router.push('/login')
+      return
+    }
+    if (!res.ok) {
+      ElMessage.error(`请求失败（HTTP ${res.status}）`)
+      return
+    }
+
+    const reader = res.body.getReader()
+    const decoder = new TextDecoder('utf-8')
+    let buffer = ''
+
+    const dispatch = (block) => {
+      const parsed = parseBlock(block)
+      if (!parsed) return
+      const { event, data } = parsed
+      if (event === 'status') handlers.onStatus?.(data.message ?? '')
+      else if (event === 'token') handlers.onToken?.(data.content ?? '')
+      else if (event === 'done') handlers.onDone?.(data)
+      else if (event === 'error') handlers.onError?.(data.message ?? '')
+    }
+
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+
+      // 按块解码，避免多字节字符被截断；统一换行符方便按空行切分
+      buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, '\n')
+
+      let idx
+      // 网络分块与事件边界不对齐，一个 chunk 里可能有 0 条或多条事件
+      while ((idx = buffer.indexOf('\n\n')) !== -1) {
+        dispatch(buffer.slice(0, idx))
+        buffer = buffer.slice(idx + 2)
+      }
+    }
+
+    // 收尾：解码器里可能还压着半个字符，末尾也可能没有空行
+    buffer += decoder.decode()
+    if (buffer.trim()) {
+      dispatch(buffer)
+    }
+  } catch {
+    handlers.onError?.('接收回答失败，请检查网络或稍后重试')
+  } finally {
+    handlers.onFinish?.()
+  }
 }

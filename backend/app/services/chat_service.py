@@ -5,7 +5,10 @@ from typing import Any, Generator
 
 from openai import APIError
 from sqlalchemy.orm import Session
+from pydantic import ValidationError
 
+from app.agent import context
+from app.schemas.chat import ChatMessage
 from app.database import QuerySessionLocal, query_engine
 from app.services import nl2sql_service, semantic_service, query_router_service
 
@@ -48,7 +51,9 @@ def _reply_chunks(text: str, size: int = 8) -> Generator[str, None, None]:
 
 
 def stream_chat(
-    question: str, user_id: int | None = None
+    question: str,
+    history: list[ChatMessage],
+    user_id: int | None = None,
 ) -> Generator[str, None, None]:
     """SSE对话  按协议下发一次对话事件"""
     # 空白问题在入口处拒绝，避免继续读取商品名或请求模型。
@@ -60,34 +65,46 @@ def stream_chat(
     yield _sse("status", {"message": "正在判断查询的方式..."})
 
     try:
-        # 从只读库取得完整商品名，作为精确名称匹配的依据。
-        product_names = query_router_service.load_product_names()
-        # 规则返回查询方式、语义类型和理由，这一步不调用聊天模型。
-        decision = query_router_service.decide_query_route(question, product_names)
+        original_question = question.strip()
+        # 每次都判断，信息不足时提示补充并结束本轮。
+        question_decision = context.prepare_question(original_question, history)
+        if question_decision.action == "clarify":
+            yield _sse("token", {"content": question_decision.text})
+            yield _sse("done", {"result": None})
+            return
+        question = question_decision.text
+        if question != original_question:
+            yield _sse("status", {"message": f"结合上下文整理问题：{question}"})
+
+    except ValidationError:
+        logger.exception("模型返回的问题判断格式错误")
+        yield _sse("error", {"message": "问题判断结果格式不正确，请重试"})
+        return
     except ValueError as exc:
-        # 输入或只读连接配置检查未通过，直接展示明确原因并结束。
         yield _sse("error", {"message": str(exc)})
         return
     except Exception:
-        # 其他异常返回统一提示，避免向页面暴露内部异常细节。
-        logger.exception("查询路由失败")
-        yield _sse("error", {"message": "查询路由失败，请检查后端的日志和数据库配置"})
+        logger.exception("问题判断或查询准备失败")
+        yield _sse(
+            "error", {"message": "问题判断或查询准备失败，请检查后端的日志和数据库配置"}
+        )
         return
 
     # 英文标识供程序判断，中文名称只用于页面展示。
-    route = decision["route"]
-    # 映射中没有对应值时显示兜底文字，不改变实际的路由结果。
-    route_lable = {"sql": "SQL查询", "semantic": "语义检索"}.get(route, "未知路由")
+    # 读取模型动作；澄清已提前返回，其余动作进入查询。
+    route = question_decision.action
+    # 在处理过程中显示所选查询方式。
+    route_label = {
+        "sql": "SQL查询",
+        "semantic_product": "商品语义检索",
+        "semantic_review": "评价语义检索",
+    }[route]
+    yield _sse("status", {"message": f"查询方式：{route_label}"})
 
-    yield _sse(
-        "status",
-        {"message": f"路由选择：【{route_lable}】，原因：{decision['reason']}"},
-    )
-    # 只有语义路由进入此分支；查询结束后返回，防止继续生成 SQL。
-    if decision["route"] == "semantic":
+    if route != "sql":
         try:
-            # product 和 review 决定检索哪一类向量及回查哪张业务表。
-            kind = decision["kind"]
+            # 两种语义动作分别检索商品描述或评价原文。
+            kind = "product" if route == "semantic_product" else "review"
             # 展示中文类型，传给检索服务的 kind 仍保留英文值。
             kind_lable = {"product": "商品", "review": "评价"}.get(kind, "数据")
             # 将本轮检索对象告知页面，便于核对分流是否正确。

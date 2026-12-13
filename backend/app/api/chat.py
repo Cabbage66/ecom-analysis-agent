@@ -11,13 +11,21 @@ from app.services import chat_service
 router = APIRouter(prefix="/chat", tags=["AI对话"])
 
 
-@router.post("/stream")
+@router.post(
+    "/stream",
+    summary="流式分析电商数据",
+    description="读取当前问题与近期历史，返回查询过程、回答和结果表格。",
+)
 def chat_stream(
     body: ChatRequest, current_user: Annotated[User, Depends(get_current_user)]
 ):
-    """流式问答，返回标准sse输出"""
+    """认证负责身份，history 只提供本轮查询的上下文。"""
     return StreamingResponse(
-        chat_service.stream_chat(question=body.question, user_id=current_user.id),
+        # 将校验后的消息对象交给查询服务
+        chat_service.stream_chat(
+            question=body.question,
+            history=body.history,
+        ),
         media_type="text/event-stream",
         headers={
             "Cache-Control": "no-cache",

@@ -4,7 +4,7 @@ from app.config import Settings
 
 
 def complete_text(system_prompt: str, user_prompt: str) -> str:
-    """接收系统生成SQL规则与用户问题，调用大模型并返回完整输出"""
+    """接收系统规则与用户问题，调用大模型并返回完整输出"""
     if not all(Settings.LLM_API_KEY, Settings.LLM_BASE_URL, Settings.LLM_MODEL):
         raise ValueError("模型相关配置错误")
     if Settings.LLM_TIMEOUT_SECONDS <= 0:
