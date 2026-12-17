@@ -1,10 +1,23 @@
 import json
 from datetime import date, datetime
 from decimal import Decimal
+from langgraph.config import get_stream_writer
 
+from app.agent import context
 from app.agent.state import AgentState, QueryResult
 from app.database import QuerySessionLocal, query_engine
 from app.services import nl2sql_service, semantic_service
+
+
+def node_prepare_question(state: AgentState) -> AgentState:
+    """结合历史理解问题，返回查询动作或澄清提示。"""
+    decision = context.prepare_question(state["question"], state["history"])
+
+    if decision.action == "clarify":
+        # 澄清提示直接交给调用方显示。
+        return {"action": decision.action, "summary": decision.text}
+
+    return {"action": decision.action, "question": decision.text}
 
 
 def node_structured_query(state: AgentState) -> AgentState:
@@ -14,6 +27,7 @@ def node_structured_query(state: AgentState) -> AgentState:
         raise ValueError("请配置只读查询数据库连接")
 
     sql = nl2sql_service.generate_sql(state["question"])
+    get_stream_writer()("SQL 已生成，正在校验并执行查询")
     # 正常结束或抛出异常时，with 都会关闭本次数据库会话。
     with QuerySessionLocal() as db:
         safe_sql, rows, truncated = nl2sql_service.execute_select(db, sql)

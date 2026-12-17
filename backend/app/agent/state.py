@@ -1,6 +1,8 @@
 from typing import Any, Literal, TypedDict
 
-QueryAction = Literal["sql", "semantic_product", "semantic_review"]
+from app.schemas.chat import ChatMessage
+
+AnalysisAction = Literal["sql", "semantic_product", "semantic_review", "clarify"]
 
 
 class QueryResult(TypedDict):
@@ -13,11 +15,14 @@ class QueryResult(TypedDict):
 
 
 class AgentState(TypedDict, total=False):
-    """声明一轮查询中由各步骤逐步补齐的字典字段。"""
+    """声明一轮分析中各节点读写的字段。"""
 
-    # 进入图之前提供；澄清不进入查询图。
+    # 调用方传入原始问题和历史。
     question: str
-    action: QueryAction
+    history: list[ChatMessage]
+
+    # 问题理解节点写入动作。需要查询时，还会更新 question。
+    action: AnalysisAction
 
     # 查询节点写入，结果整理节点读取。
     sql: str
@@ -26,4 +31,6 @@ class AgentState(TypedDict, total=False):
 
     # 结果整理节点写入，调用方读取。
     result: QueryResult
+
+    # 澄清时保存补充提示，查询结束时保存结果摘要。
     summary: str
