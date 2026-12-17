@@ -20,6 +20,10 @@ class Settings(BaseSettings):
     EMBEDDING_MODEL: str = ""
     EMBEDDING_TIMEOUT_SECONDS: float = 15.0  # 限制网络等待，避免长时间无反馈。
 
+    # 本地索引的存储目录与集合名
+    CHROMA_PERSIST_DIR: str = "data/chroma"
+    CHROMA_COLLECTION: str = "ecom_texts"
+
     QUERY_DATABASE_URL: str = ""  # 与业务连接分开，只用于受限的模型查询。
 
     model_config = SettingsConfigDict(
@@ -28,6 +32,9 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
+
+# 以 backend 为基准定位索引目录
+CHROMA_DIR = BASE_DIR / settings.CHROMA_PERSIST_DIR
 
 UPLOAD_DIR = BASE_DIR / "uploads"
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)

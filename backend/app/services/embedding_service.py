@@ -37,10 +37,10 @@ def embed_texts(texts: list[str]) -> list[list[float]]:
         )  # 要求返回浮点数列表
 
     # 按响应标注的输入位置恢复顺序，不依赖 data 列表的排列顺序。
+    # 按响应标注的位置恢复输入顺序，拒绝漏回和重复位置。
     items = sorted(response.data, key=lambda item: item.index)
-    # 位置必须完整且不重复；漏回、多回或重复位置都不能继续绑定文档。
     if [item.index for item in items] != list(range(len(texts))):
-        raise ValueError("向量服务返回的数量或者位置不正确")
+        raise ValueError("向量服务返回的数量或位置不正确")
     vectors = [item.embedding for item in items]
     # 同一个模型的向量长度是一样的  维度是固定的
     if not vectors[0] or any(len(v) != len(vectors[0]) for v in vectors):

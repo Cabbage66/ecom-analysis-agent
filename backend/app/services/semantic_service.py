@@ -1,26 +1,27 @@
-import json
-from math import sqrt
-from sqlalchemy import text, bindparam
+# 「新增」描述回查记录中随列变化的值。
+from typing import Any
+
+from sqlalchemy import bindparam, text
+
 from app.database import QuerySessionLocal, query_engine
-from app.config import BASE_DIR, settings
 from app.services import embedding_service
 
-INDEX_PATH = BASE_DIR / "data" / "semantic_index.json"
-BATCH_SIZE = 16  # 每批处理的文本条数
+# 「新增」将集合操作交给向量库模块。
+from app.vectorstore import chroma_store
 
+EMBEDDING_BATCH_SIZE = 16
 TOP_K = 5
 
 
 def rebuild_index() -> int:
-    """读取商品和评价的数据，进行向量化并保存向量索引，返回索引的记录的数量"""
+    """读取商品和评价，用当前数据重建向量集合。"""
     if query_engine is None:
-        raise ValueError("请先配置数据库只读查询链接")
+        raise ValueError("请先配置 QUERY_DATABASE_URL")
+
     with QuerySessionLocal() as db:
         products = (
             db.execute(
-                text(
-                    "SELECT id, name, category, description, price from  products ORDER BY id ASC"
-                )
+                text("SELECT id, name, category, description FROM products ORDER BY id")
             )
             .mappings()
             .all()
@@ -28,97 +29,70 @@ def rebuild_index() -> int:
         reviews = (
             db.execute(
                 text(
-                    "SELECT r.id, p.name, r.content from reviews r join products p on r.product_id = p.id ORDER BY r.id ASC"
+                    "SELECT r.id, r.product_id, p.name, r.content "
+                    "FROM reviews AS r JOIN products AS p ON p.id = r.product_id "
+                    "ORDER BY r.id"
                 )
             )
             .mappings()
             .all()
         )
-    documents = []
+
+    documents: list[chroma_store.IndexDocument] = []
     for product in products:
         documents.append(
             {
-                "kind": "product",
-                "id": product["id"],
-                "text": f"商品：{product['name']}；类目：{product['category']}；描述：{product['description']}",
+                "id": f"product:{product['id']}",
+                "text": (
+                    f"商品：{product['name']}；类目：{product['category']}；"
+                    f"描述：{product['description']}"
+                ),
+                "metadata": {
+                    "doc_type": "product",
+                    "business_id": product["id"],
+                    "product_id": product["id"],
+                },
             }
         )
     for review in reviews:
         documents.append(
             {
-                "kind": "review",
-                "id": review["id"],
+                "id": f"review:{review['id']}",
                 "text": f"商品：{review['name']}；评价{review['content']}",
+                "metadata": {
+                    "doc_type": "review",
+                    "business_id": review["id"],
+                    "product_id": review["product_id"],
+                },
             }
         )
     if not documents:
-        raise ValueError("没有可建立索引的商品或评论")
-    records = []
+        raise ValueError("没有可建立索引的商品或评价")
 
-    for start in range(0, len(documents), BATCH_SIZE):
-        batch_texts = documents[
-            start : start + BATCH_SIZE
-        ]  # 依次取 [0:16]、[16:32] 等批次。
-        # 对一批文本进行向量化处理
-        vectors = embedding_service.embed_texts([item["text"] for item in batch_texts])
-        for item, vector in zip(batch_texts, vectors):
-            records.append({"kind": item["kind"], "id": item["id"], "vector": vector})
-    payload = {
-        "model": settings.EMBEDDING_MODEL,
-        "base_url": settings.EMBEDDING_BASE_URL,
-        "records": records,
-    }
-    INDEX_PATH.parent.mkdir(parents=True, exist_ok=True)  # 创建父级的data目录
-    temporary = INDEX_PATH.with_suffix(".tmp")
-    temporary.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
-    temporary.replace(INDEX_PATH)
-    return len(records)
+    vectors: list[list[float]] = []
+    for start in range(0, len(documents), EMBEDDING_BATCH_SIZE):
+        batch = documents[start : start + EMBEDDING_BATCH_SIZE]
+        vectors.extend(embedding_service.embed_texts([item["text"] for item in batch]))
+    return chroma_store.replace_documents(documents, vectors)
 
 
-def cosine_similarity(left: list[float], right: list[float]) -> float:
-    """接收2个同维度的向量，返回余弦相似度"""
-    # cos(a, b) = (a · b) / (|a| × |b|)
-    #      = (Σ aᵢ·bᵢ) / (√(Σ aᵢ²) × √(Σ bᵢ²))
-    # 参数的 left / right 是来自同一个向量模型的2个等长的浮点向量列表，返回的值介于 -1 和 1之间，越接近1表示越相近
-    if not left or len(left) != len(right):
-        raise ValueError("向量维度不一致，请重建索引")
-    # 把两个相同位置的向量数进行 两两配对  相乘之后再累加求和  得到点积
-    dot = sum(a * b for a, b in zip(left, right))
-    left_length = sqrt(sum(value * value for value in left))
-    right_length = sqrt(sum(value * value for value in right))
-    if left_length == 0 or right_length == 0:
-        raise ValueError("向量的长度不能为0")
-    return dot / (left_length * right_length)
-
-
-def search_ids(question: str, kind: str) -> list[dict]:
-    """将问题按照检索的类型与已经存在的商品与评价索引进行余弦相似度匹配，
-    返回相似度降序排序最高的候选ID和分数"""
-    # [{"id": 1, "score": 0.81}, {"id": 3, "score": 0.71}]
+def search_ids(
+    question: str,
+    kind: str,
+    product_ids: list[int] | None = None,
+) -> list[chroma_store.SearchHit]:
+    """将问题向量化，按类型和商品范围检索候选。"""
     if kind not in {"product", "review"}:
         raise ValueError("检索类型只支持商品和评价")
     question = question.strip()
     if not question:
         raise ValueError("检索问题不能为空")
-    if not INDEX_PATH.exists():
-        raise ValueError("索引文件不存在，请先执行索引重建操作")
-    payload = json.loads(INDEX_PATH.read_text(encoding="utf-8"))
-    if (
-        payload["model"] != settings.EMBEDDING_MODEL
-        or payload["base_url"] != settings.EMBEDDING_BASE_URL
-    ):
-        raise ValueError("向量模型ID或服务地址已变更，请重建索引")
-    candidates = [item for item in payload["records"] if item["kind"] == kind]
-    if not candidates:
+    if product_ids == []:
         return []
+
+    collection = chroma_store.open_collection()
     vector = embedding_service.embed_texts([question])[0]
-    hits = []
-    for item in candidates:
-        hits.append(
-            {"id": item["id"], "score": cosine_similarity(vector, item["vector"])}
-        )
-    hits.sort(key=lambda item: item["score"], reverse=True)
-    return hits[:TOP_K]
+    return chroma_store.search(collection, vector, kind, TOP_K, product_ids)
 
 
 # 两条回查 SQL 固定不变，用 :ids 占位符接收候选 ID 列表；占位符由 SQLAlchemy 绑定，不做字符串拼接。
@@ -133,12 +107,15 @@ DETAIL_SQL = {
 }
 
 
-def search_records(question: str, kind: str) -> list[dict]:
-    """检索候选 ID，回查原始记录，按相似度顺序返回展示数据。"""
-    # 未配置只读连接时无法回查原文，先提示配置，避免继续检索。
+def search_records(
+    question: str,
+    kind: str,
+    product_ids: list[int] | None = None,
+) -> list[dict[str, Any]]:
+    """回查候选的当前业务记录，保留相似度顺序。"""
     if query_engine is None:
         raise ValueError("请先配置 QUERY_DATABASE_URL")
-    hits = search_ids(question, kind)
+    hits = search_ids(question, kind, product_ids)
     if not hits:
         return []  # 没有候选就不必连接数据库。
     # expanding=True 让 IN 按列表长度生成对应个数的占位符，列表内容以参数方式绑定。
